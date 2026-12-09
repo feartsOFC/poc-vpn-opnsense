@@ -1,0 +1,7 @@
+# nunca versionar chaves nem configurações reais de túnel
+*.key
+*.conf
+VPN-PoC-relatorio.txt
+VPN-PoC-teste.txt
+*.bak
+.nomes-locais

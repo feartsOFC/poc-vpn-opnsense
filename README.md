@@ -1,0 +1,44 @@
+# PoC VPN — OPNsense + WireGuard
+
+Prova de conceito, montada num homelab Proxmox, da VPN de acesso remoto ao servidor Windows do trabalho. Ela compara
+os desenhos de borda **1a** (caixa de VPN dentro da LAN) e **1b** (OPNsense como firewall/roteador de uma rede
+separada) e testa as regras por usuário.
+
+> Nomes de pessoas e MACs são **exemplos** (PC Bruno, PC Lucas, cliente remoto); os IPs são os da rede de teste.
+>
+> **Estado: plano.** Nada foi executado ainda. As decisões em aberto estão na seção 5 de cada plano.
+
+## Conteúdo
+| Caminho | O que é |
+|---|---|
+| [`docs/contexto-trabalho.md`](docs/contexto-trabalho.md) | Briefing do trabalho: objetivo, Server 2016 sem suporte em jan/2027, opções avaliadas e regras obrigatórias |
+| [`planos/versao-a-rede-unica.md`](planos/versao-a-rede-unica.md) | **Versão A (1a):** OPNsense dentro da rede de casa, só uma porta encaminhada, PCs sem mudança; comparação com o Tailscale |
+| [`planos/versao-b-duas-redes.md`](planos/versao-b-duas-redes.md) | **Versão B (1b):** rede **interna** atrás do OPNsense (DHCP, DNS, firewall, VPN) com PC Bruno, PC Lucas e a VM SRV-WIN; cliente remoto cliente remoto (outro estado) pelo WireGuard |
+| [`cliente-remoto/`](cliente-remoto/) | Script do cliente Windows: instala o WireGuard, gera a chave **na própria máquina**, conecta, testa e remove |
+
+## Versão B em uma figura
+```
+INTERNET ── cliente remoto (outro estado) ──WireGuard UDP 51820──▶ IP público ─ AirPort ─▶ OPNsense WAN 10.0.77.43
+REDE DE CASA 10.0.77.0/24 (externa)                                         │
+REDE INTERNA 172.20.77.0/24 ◀── LAN 172.20.77.1 (DHCP/DNS/firewall) ────────┘
+  ├─ PC Bruno  .20  cliente 1, sem VPN ── VM SRV-WIN .10 ("Windows Server")
+  └─ PC Lucas .23  cliente 2, sem VPN
+```
+
+## Script do cliente (Windows)
+Duplo clique em `cliente-remoto/VPN-PoC.cmd`, aceitar o pedido de administrador e escolher no menu:
+1. **Preparar:** instala o WireGuard e gera `VPN-PoC-relatorio.txt` na Área de Trabalho (Windows, redes, colisões,
+   chave **pública**). Mandar esse arquivo; ele não tem segredo.
+2. **Conectar:** pede o Endpoint e a chave pública do servidor, liga o túnel e cria os atalhos de RDP e de arquivos.
+3. **Testar:** portas 445/3389, handshake e latência → `VPN-PoC-teste.txt`.
+4. **Remover:** apaga o túnel, a chave e os atalhos (e, se quiser, o WireGuard).
+
+Ainda não foi rodado em nenhum Windows: testar antes num PC da rede interna.
+
+## Regras que valem em qualquer versão
+- 3389 e 445 **nunca** abertos para a internet; só a UDP 51820 do WireGuard, com prazo e fechamento obrigatório.
+- Chave privada gerada na máquina do usuário; para o servidor vai só a pública.
+- Cada usuário da VPN só alcança o que a regra dele libera; o resto é bloqueado e fica no log.
+
+## Versões
+Ver [`CHANGELOG.md`](CHANGELOG.md).
