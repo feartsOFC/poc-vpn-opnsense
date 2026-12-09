@@ -41,4 +41,15 @@ Ainda não foi rodado em nenhum Windows: testar antes num PC da rede interna.
 - Cada usuário da VPN só alcança o que a regra dele libera; o resto é bloqueado e fica no log.
 
 ## Versões
-Ver [`CHANGELOG.md`](CHANGELOG.md).
+[SemVer](https://semver.org/lang/pt-BR/), com tag `vX.Y.Z` e release no GitHub a cada mudança; histórico em
+[`CHANGELOG.md`](CHANGELOG.md).
+
+| Versão | Quando sobe |
+|---|---|
+| **0.x** | Fase de planejamento (agora) |
+| **1.0.0** | PoC executada, com os resultados dos testes no repositório |
+| **MAJOR** (depois do 1.0) | Muda o desenho (outra topologia, outra faixa de IP) ou o script exige que os clientes já configurados refaçam tudo |
+| **MINOR** | Plano, fase, teste ou decisão nova; função nova no script; resultado de teste registrado |
+| **PATCH** | Correção, texto, ajuste no script sem mudar o uso |
+
+Para saber qual versão do script um cliente está usando, compare com a release correspondente.

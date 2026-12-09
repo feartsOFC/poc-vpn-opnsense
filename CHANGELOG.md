@@ -2,6 +2,12 @@
 
 Formato: [SemVer](https://semver.org/lang/pt-BR/). Mais nova em cima.
 
+## [0.1.1] — 09/12/2026
+
+### Mudou
+- README: política de versões do repositório (0.x = planejamento, 1.0.0 = PoC executada com resultados; o que conta
+  como MAJOR, MINOR e PATCH).
+
 ## [0.1.0] — 09/12/2026
 
 ### Novo
