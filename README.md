@@ -6,14 +6,15 @@ separada) e testa as regras por usuário.
 
 > Nomes de pessoas e MACs são **exemplos** (PC Bruno, PC Lucas, cliente remoto); os IPs são os da rede de teste.
 >
-> **Estado: plano.** Nada foi executado ainda. As decisões em aberto estão na seção 5 de cada plano.
+> **Estado: plano.** Só o adaptador USB da versão B foi testado (10/12/2026); o resto não foi executado. As decisões em aberto estão na seção 5 de cada plano.
 
 ## Conteúdo
 | Caminho | O que é |
 |---|---|
 | [`docs/contexto-trabalho.md`](docs/contexto-trabalho.md) | Briefing do trabalho: objetivo, Server 2016 sem suporte em jan/2027, opções avaliadas e regras obrigatórias |
 | [`planos/versao-a-rede-unica.md`](planos/versao-a-rede-unica.md) | **Versão A (1a):** OPNsense dentro da rede de casa, só uma porta encaminhada, PCs sem mudança; comparação com o Tailscale |
-| [`planos/versao-b-duas-redes.md`](planos/versao-b-duas-redes.md) | **Versão B (1b):** rede **interna** atrás do OPNsense (DHCP, DNS, firewall, VPN) com PC Bruno, PC Lucas e a VM SRV-WIN; cliente remoto cliente remoto (outro estado) pelo WireGuard |
+| [`planos/versao-b-duas-redes.md`](planos/versao-b-duas-redes.md) | **Versão B (1b):** rede **interna** atrás do OPNsense (DHCP, DNS, firewall, VPN) com PC Bruno, PC Lucas e a VM SRV-WIN; cliente remoto (outro estado) pelo WireGuard |
+| [`docs/teste-adaptador-usb.md`](docs/teste-adaptador-usb.md) | Teste do adaptador USB → Ethernet da rede interna (10/12): funciona a 100 Mb/s; desplugar com o host ligado reinicia o host |
 | [`cliente-remoto/`](cliente-remoto/) | Script do cliente Windows: instala o WireGuard, gera a chave **na própria máquina**, conecta, testa e remove |
 
 ## Versão B em uma figura
