@@ -2,6 +2,18 @@
 
 Formato: [SemVer](https://semver.org/lang/pt-BR/). Mais nova em cima.
 
+## [0.3.0] — 10/12/2026
+
+### Novo
+- `docs/borda-do-trabalho.md`: recomendação para o desenho final. O firewall/VPN fica num **aparelho exclusivo** (mini
+  PC com OPNsense), **nunca numa VM dentro do Windows Server**, com uma tabela de motivos (disponibilidade, invasão,
+  atualizações, migração do Server 2016, exposição da WAN). Também traz a escolha do aparelho e das placas (Intel),
+  nobreak, tomada com terra, plano B e a entrada da internet por cabo ou fibra **SFP** (link dedicado × GPON, módulos
+  compatíveis).
+
+### Mudou
+- README e plano B: a regra do aparelho exclusivo, com link para o documento novo.
+
 ## [0.2.0] — 10/12/2026
 
 ### Novo

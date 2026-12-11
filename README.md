@@ -14,6 +14,7 @@ separada) e testa as regras por usuário.
 | [`docs/contexto-trabalho.md`](docs/contexto-trabalho.md) | Briefing do trabalho: objetivo, Server 2016 sem suporte em jan/2027, opções avaliadas e regras obrigatórias |
 | [`planos/versao-a-rede-unica.md`](planos/versao-a-rede-unica.md) | **Versão A (1a):** OPNsense dentro da rede de casa, só uma porta encaminhada, PCs sem mudança; comparação com o Tailscale |
 | [`planos/versao-b-duas-redes.md`](planos/versao-b-duas-redes.md) | **Versão B (1b):** rede **interna** atrás do OPNsense (DHCP, DNS, firewall, VPN) com PC Bruno, PC Lucas e a VM SRV-WIN; cliente remoto (outro estado) pelo WireGuard |
+| [`docs/borda-do-trabalho.md`](docs/borda-do-trabalho.md) | **Recomendação para o trabalho:** firewall/VPN num **aparelho exclusivo**, nunca numa VM dentro do Windows Server; entrada da internet por cabo ou fibra (SFP) |
 | [`docs/teste-adaptador-usb.md`](docs/teste-adaptador-usb.md) | Teste do adaptador USB → Ethernet da rede interna (10/12): funciona a 100 Mb/s; desplugar com o host ligado reinicia o host |
 | [`cliente-remoto/`](cliente-remoto/) | Script do cliente Windows: instala o WireGuard, gera a chave **na própria máquina**, conecta, testa e remove |
 
@@ -37,6 +38,7 @@ Duplo clique em `cliente-remoto/VPN-PoC.cmd`, aceitar o pedido de administrador 
 Ainda não foi rodado em nenhum Windows: testar antes num PC da rede interna.
 
 ## Regras que valem em qualquer versão
+- No trabalho, o firewall/VPN fica num **aparelho só dele**, nunca numa VM dentro do Windows Server ([detalhes](docs/borda-do-trabalho.md)). Na PoC ele é uma VM só porque é teste.
 - 3389 e 445 **nunca** abertos para a internet; só a UDP 51820 do WireGuard, com prazo e fechamento obrigatório.
 - Chave privada gerada na máquina do usuário; para o servidor vai só a pública.
 - Cada usuário da VPN só alcança o que a regra dele libera; o resto é bloqueado e fica no log.

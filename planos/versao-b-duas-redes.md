@@ -14,6 +14,8 @@ com o teste de internet (seção 6) e só seguem se ele passar. Existe um plano 
 - Na versão A, o OPNsense só recebia a VPN e os PCs ficavam na rede de casa. Aqui o OPNsense passa a ser o **roteador,
   firewall, DHCP, DNS e VPN de uma rede separada**, que é o desenho **1b** do briefing (o mais seguro).
 - Um **Windows Server de verdade** (VM dentro do PC Bruno) faz o papel do servidor do trabalho.
+- Na PoC, o OPNsense é uma VM do Proxmox porque é teste. **No trabalho, ele vai num aparelho exclusivo, nunca numa VM
+  dentro do Windows Server** ([`docs/borda-do-trabalho.md`](../docs/borda-do-trabalho.md)).
 - **Três clientes**, decididos em 09/12:
   - **cliente 1:** PC Bruno, no Windows de fora da VM, dentro da rede interna e **sem VPN** (funcionário no escritório);
   - **cliente 2:** PC Lucas, dentro da rede interna e **sem VPN**;
