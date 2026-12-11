@@ -2,6 +2,15 @@
 
 Formato: [SemVer](https://semver.org/lang/pt-BR/). Mais nova em cima.
 
+## [0.7.0] — 11/12/2026
+
+### Novo
+- **T5 passou:** o túnel do cliente remoto fecha com o OPNsense (handshake e keepalive conferidos).
+
+### Corrigido
+- Fase 8: a abertura por NAT-PMP não funcionava (o roteador aceitava e não encaminhava; provado com sondas externas).
+  Trocada por redirecionamento fixo no roteador. Pegadinha registrada.
+
 ## [0.6.0] — 11/12/2026
 
 ### Novo

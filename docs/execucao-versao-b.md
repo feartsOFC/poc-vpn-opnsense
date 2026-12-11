@@ -10,7 +10,7 @@ Andamento das fases do [plano B](../planos/versao-b-duas-redes.md). Classes: [V]
 | 2 — OPNsense para a rede interna | ✅ Feita | 10/12/2026 |
 | 3 — Adaptador na `vmbr1` | ⏸ Esperando um **switch só da rede interna** (o adaptador não pode ir no switch de casa: seria DHCP duplo) | — |
 | 4–6 — PCs e VM SRV-WIN | ⏸ Depende da Fase 3 | — |
-| 7 — WireGuard | ◐ OPNsense pronto e peer `remoto1` cadastrado; falta o cliente remoto rodar a Conectar (sem SRV-WIN ainda, só dá para testar o túnel, T5) | 10–11/12/2026 |
+| 7 — WireGuard | ✅ Túnel do cliente remoto fechando (**T5 ok**); acesso ao SRV-WIN espera as Fases 5–6 | 10–11/12/2026 |
 | 8 — Abrir a porta | ✅ UDP 51820 aberta no roteador de casa, **sem prazo** (decisão do responsável); senha root trocada antes | 11/12/2026 |
 | 9–10 | ⏸ | — |
 
@@ -59,16 +59,21 @@ Andamento das fases do [plano B](../planos/versao-b-duas-redes.md). Classes: [V]
   o primeiro handshake].
 
 ## Fase 8 [V 11/12/2026]
-- O roteador de casa é um AirPort: não tem página web e o app dele reinicia o aparelho ao salvar. Usamos **NAT-PMP**
-  (o mesmo pedido que um videogame faz para abrir porta): pedido de UDP 51820 externa → 51820 do OPNsense, validade
-  máxima. O AirPort **aceitou** (resposta conferida). Sem reinício, sem queda da internet.
-- Limite: redirecionamento por NAT-PMP **some se o roteador reiniciar**. Se o túnel parar de fechar depois de uma queda
-  de energia/reinício do roteador, refazer o pedido.
+- 1ª tentativa: **NAT-PMP** (o pedido que um videogame faz para abrir porta), feito em nome do OPNsense. O roteador
+  de casa (AirPort) **aceitou o pedido mas não encaminhou**: o cliente remoto ficou em "Handshake did not complete".
+  Prova com sondas externas (Globalping, 3 no Brasil): uma porta de controle pedida pelo próprio aparelho de destino
+  recebeu os pacotes; a 51820, pedida em nome do OPNsense, não recebeu nenhum. Ou seja, a falha era do nosso lado, não
+  da rede do cliente.
+- Solução: **redirecionamento fixo** no Utilitário AirPort (UDP 51820 → WAN do OPNsense). O roteador reinicia ao salvar
+  (~1–2 min sem internet em casa) e o redirecionamento sobrevive a reinícios.
+- **T5 ✅:** logo depois, o OPNsense registrou o handshake do `remoto1`, vindo do IP público da casa do cliente remoto,
+  com o tráfego de keepalive subindo.
 - Só UDP 51820. 3389 e 445 continuam fechadas para a internet; a página do OPNsense só aceita a rede de casa.
 - **No trabalho não vale:** lá o OPNsense é a borda e recebe o IP fixo direto (bridge na ONT); não há NAT-PMP no meio.
 
 ## Pegadinhas encontradas (valem para o trabalho)
-- NAT-PMP responde para o IP que fez o pedido: quem pede tem que ser o próprio firewall (ou um pedido em nome dele).
+- Não confiar em NAT-PMP/UPnP para a porta da VPN: o roteador pode aceitar o pedido e não encaminhar. Redirecionamento
+  fixo, e testar de fora (sondas externas) antes de chamar o cliente remoto.
 - **Console, opção 2 ("Set interface IP address"):** responder "não" à pergunta "enable the DHCP server on LAN"
   **apaga as faixas de DHCP do dnsmasq** daquela interface. Recriar a faixa logo depois (ou trocar o IP pela página).
 - **Atribuir o `wg0` pela API nova não ativa a interface:** ela fica criada mas desligada. Foi preciso marcar

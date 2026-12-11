@@ -6,8 +6,8 @@ separada) e testa as regras por usuário.
 
 > Nomes de pessoas e MACs são **exemplos** (PC Bruno, PC Lucas, cliente remoto); os IPs são os da rede de teste.
 >
-> **Estado: em execução (versão B).** Fases 1, 2, 7 (peer do cliente remoto) e 8 (porta aberta) feitas em 10–11/12/2026; a
-> rede interna e o SRV-WIN esperam um switch. Andamento em [`docs/execucao-versao-b.md`](docs/execucao-versao-b.md). As decisões em aberto estão na seção 5 de cada plano.
+> **Estado: em execução (versão B).** Fases 1, 2, 7 e 8 feitas em 10–11/12/2026: o túnel do cliente remoto já fecha (T5 ok).
+> A rede interna e o SRV-WIN esperam um switch. Andamento em [`docs/execucao-versao-b.md`](docs/execucao-versao-b.md). As decisões em aberto estão na seção 5 de cada plano.
 
 ## Conteúdo
 | Caminho | O que é |
