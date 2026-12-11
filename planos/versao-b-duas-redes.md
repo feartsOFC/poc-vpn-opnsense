@@ -136,7 +136,8 @@ Mais: abrir google.com e g1.globo.com no navegador. Se falhar, **parar a fase e 
 
 ### Fase 2 — Preparar o OPNsense para a rede interna (nada ligado ainda)
 1. LAN `vtnet0`: 192.168.1.1/24 → **172.20.77.1/24** (console, opção 2, ou Interfaces → LAN). Primeiro checar se há
-   regra/alias usando 192.168.1.x.
+   regra/alias usando 192.168.1.x. Pelo console, responder "não" a "enable the DHCP server" apaga a faixa do dnsmasq:
+   recriá-la no passo 2 ([execução](../docs/execucao-versao-b.md)).
 2. DHCP (dnsmasq, que já é o usado): faixa .100–.199, gateway e DNS 172.20.77.1, reservas por MAC: PC Bruno
    `02:00:00:00:00:20` → .20, PC Lucas `02:00:00:00:00:23` → .23 (se o IP estiver no vEthernet do Hyper-V, usar o MAC
    dele; conferir na Fase 4), srv-win → .10 (MAC da VM, na Fase 6).

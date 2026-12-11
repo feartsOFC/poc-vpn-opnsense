@@ -2,6 +2,18 @@
 
 Formato: [SemVer](https://semver.org/lang/pt-BR/). Mais nova em cima.
 
+## [0.5.0] — 10/12/2026
+
+### Novo
+- `docs/execucao-versao-b.md`: registro da execução. Fase 1 (snapshot, inicialização automática) e Fase 2 (rede
+  interna 172.20.77.1/24, DHCP com reservas, Unbound com só `.home` encaminhado) feitas; lado do OPNsense da Fase 7
+  pronto (instância `wg-poc`, interface WG_POC, aliases e regras por usuário). Decisões D2 e D8 tomadas; pegadinhas
+  encontradas na configuração.
+
+### Mudou
+- README: estado "em execução" e link para o registro.
+- Plano B, Fase 2: aviso de que a opção 2 do console apaga a faixa de DHCP do dnsmasq.
+
 ## [0.4.1] — 10/12/2026
 
 ### Mudou
