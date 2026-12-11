@@ -50,12 +50,23 @@ Cuidados com SFP:
   confirmar antes se o driver aceita.
 - Placa com **1 SFP + 1 RJ45** na mesma peça existe, mas é menos comum. **2 portas SFP** (uma com módulo SFP-RJ45) ou
   **SFP + a porta de rede da placa-mãe** dão o mesmo resultado.
-- Antes de comprar, perguntar à operadora: tipo de fibra (GPON ou dedicada), tipo de módulo, se ela entrega em bridge
-  e se há IP fixo. **[?] ainda não sabemos como a internet chega no trabalho.**
+### No trabalho (respondido em 10/12/2026): GPON + IP fixo [D]
+- **A WAN do aparelho é uma porta RJ45 comum**, ligada por cabo à ONT da operadora. **Não precisa de placa nem de
+  módulo SFP**: a fibra termina na ONT, que continua sendo da operadora.
+- **IP fixo = sem DNS dinâmico.** O cliente da VPN aponta direto para o IP fixo (ou para um nome no domínio da empresa
+  que aponte para ele). O problema de "o IP mudou e o túnel caiu", que existe na PoC em casa, não existe no trabalho.
+- **Pedir à operadora a ONT em modo bridge**, com o IP fixo entregue ao firewall. Assim o OPNsense recebe o IP público
+  direto, sem NAT duplo, e é ele quem abre a porta UDP do WireGuard. Perguntar **como o IP fixo é entregue**: PPPoE
+  com usuário e senha (comum em plano empresarial no Brasil; o OPNsense faz PPPoE na WAN), IP estático ou DHCP.
+- **Se a operadora não fizer bridge:** a ONT continua roteando e encaminha só a UDP 51820 para o OPNsense (fica parecido
+  com o desenho 1a, com NAT duplo). Funciona, mas a regra de borda passa a depender da ONT, e a configuração dela
+  costuma ser controlada pela operadora.
+- Perguntar também: o IP fixo é um só ou um bloco (/29 etc.)? Há outro serviço usando esse IP hoje (port forward
+  existente na ONT)?
 
 ## O que levar para o responsável de rede
 1. Firewall/VPN num **aparelho exclusivo**, fora do Windows Server (regra do briefing + tabela acima).
-2. Como a internet chega hoje (cabo, GPON ou link dedicado) e se há IP fixo. Isso define se a WAN é RJ45 ou SFP e se a
-   VPN precisa de DNS dinâmico.
+2. A internet chega por **GPON e a empresa tem IP fixo** (10/12). WAN em RJ45 a partir da ONT, sem SFP e sem DNS
+   dinâmico. Falta confirmar com a operadora: ONT em bridge e como o IP fixo é entregue (PPPoE, estático ou DHCP).
 3. Nobreak e tomada aterrada para o firewall e o equipamento da operadora.
 4. Plano B com o roteador atual guardado e configurado.

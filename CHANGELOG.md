@@ -2,6 +2,13 @@
 
 Formato: [SemVer](https://semver.org/lang/pt-BR/). Mais nova em cima.
 
+## [0.4.0] — 10/12/2026
+
+### Novo
+- `docs/borda-do-trabalho.md`: decisão sobre a entrada da internet no trabalho, que chega por **GPON** e tem **IP fixo**.
+  A WAN do aparelho é RJ45 a partir da ONT (sem SFP), e sem DNS dinâmico. Pedir à operadora a ONT em bridge e saber
+  como o IP fixo é entregue (PPPoE, estático ou DHCP); se não houver bridge, port forward da UDP 51820 na ONT.
+
 ## [0.3.0] — 10/12/2026
 
 ### Novo
