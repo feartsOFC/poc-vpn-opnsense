@@ -51,7 +51,7 @@ REDE INTERNA 172.20.77.0/24 (DHCP, DNS, firewall e VPN = OPNsense)              
 ## 3. Material físico
 | Item | Observação |
 |---|---|
-| Adaptador USB-C → Ethernet | **Testado em 10/12/2026** ([`docs/teste-adaptador-usb.md`](../docs/teste-adaptador-usb.md)): hub USB-C com chip CH397, **10/100**, driver do próprio Linux. Funciona (91–93 Mb/s, 0% de perda sob carga), mas os dois PCs e a VM **dividem ~94 Mbps** de internet (hoje a linha dá ~530) e a cópia pela VPN fica em ~11 MB/s. **Desplugar o USB com o host ligado reinicia o host**: ver Fase 3 |
+| Adaptador USB-C → Ethernet | **Testado em 10/12/2026** ([`docs/teste-adaptador-usb.md`](../docs/teste-adaptador-usb.md)): hub USB-C com chip CH397, **10/100**, driver do próprio Linux. Funciona (91–93 Mb/s, 0% de perda sob carga), mas os dois PCs e a VM **dividem ~94 Mbps** de internet (hoje a linha dá ~530) e a cópia pela VPN fica em ~11 MB/s |
 | Switch pequeno não gerenciável | Para o adaptador, o PC Bruno e o PC Lucas. **Etiquetar "REDE INTERNA"**: se alguém ligar este switch no switch de casa, dois DHCPs disputam a rede da casa inteira |
 | Cabos | Do iMac até o switch interno e do switch até os PCs. [?] Distância física entre o iMac e os PCs |
 
@@ -75,7 +75,7 @@ As reservas .20/.23 no AirPort continuam valendo, e o AirPort não entrega esses
 ## 5. Decisões pendentes
 | # | Decisão | Sugestão |
 |---|---|---|
-| D1 | Adaptador 10/100 ou gigabit | **10/100 testado e aprovado para a PoC** (10/12). Gigabit (USB 3, chip RTL8153 ou AX88179) só se os PCs forem usados normalmente durante dias de teste. Trocar de adaptador = desligar o host (Fase 3) |
+| D1 | Adaptador 10/100 ou gigabit | **10/100 testado e aprovado para a PoC** (10/12). Gigabit (USB 3, chip RTL8153 ou AX88179) só se os PCs forem usados normalmente durante dias de teste. |
 | D2 | Rede interna | `172.20.77.0/24` (OPNsense .1, DHCP .100–.199, reservas .10/.20/.23) |
 | D3 | Edição do Windows dos PCs | Conferir em cada um (`(Get-CimInstance Win32_OperatingSystem).Caption`). **Home não aceita RDP de entrada nem tem Hyper-V.** O PC Lucas tem Hyper-V, então provavelmente é Pro [I] |
 | D4 | Virtualizador no PC Bruno | Hyper-V se for Pro (switch virtual "Externo" na placa de rede). VirtualBox em modo ponte se for Home ou se não quiser mexer na placa do PC |
@@ -107,9 +107,6 @@ Mais: abrir google.com e g1.globo.com no navegador. Se falhar, **parar a fase e 
 ### 6.3 O que o desenho não evita (honestamente)
 - **Reinício do host ou queda da VM212** = rede interna sem internet até o OPNsense voltar (~2–3 min com `onboot`).
 - **Adaptador USB desconectado** = rede interna isolada. Ele é o ponto único de falha.
-- **Mexer no USB do host com ele ligado** = o host reinicia (visto em 10/12). Cai tudo: rede interna, Pi-hole e a
-  internet da casa por ~2 min, e os serviços levam ~15 min para voltar. Por isso o adaptador só entra e sai com o host
-  desligado.
 - **Adaptador ligado mas sem receber** (visto uma vez, na primeira conexão): a rede interna fica sem DHCP. A Fase 3
   e o início de cada sessão de testes conferem isso.
 - Para isso existe o plano B, e o Kuma avisa (D9).
@@ -148,9 +145,6 @@ Mais: abrir google.com e g1.globo.com no navegador. Se falhar, **parar a fase e 
 5. Confirmar a regra padrão "LAN → qualquer: pass" e o NAT de saída automático cobrindo 172.20.77.0/24.
 
 ### Fase 3 — Ligar o adaptador na `vmbr1` (mudança no host)
-0. **O adaptador só entra e sai do USB com o host desligado** ([teste](../docs/teste-adaptador-usb.md)). Se ele ainda não
-   estiver plugado: desligar o host num horário combinado (avisar antes: cai a internet da casa), plugar, ligar, esperar
-   os CTs subirem (~15 min no HDD) e rodar `homelab-testar vivo`. A VM212 só sobe sozinha se a Fase 1 já pôs `onboot 1`.
 1. Conferir o adaptador → `lsusb` (`1a86:e397`), `ip -br link` (nome `enx…`), `ethtool enx…` (100 Mb/s), driver
    `cdc_ether` (modo ECM). **Não** trocar para o modo NCM: ele se desconecta sozinho.
 1a. **Conferir que ele recebe** (contagem de pacotes recebidos sobe em 10 s; comando no
@@ -267,7 +261,7 @@ PersistentKeepalive = 25
 2. Voltar os cabos dos PCs para o switch de casa (plano B, 6.4) e **remover os IPs virtuais 1:1** antes disso.
 3. VM srv-win: desligar ou apagar no PC Bruno (só com OK); se foi Hyper-V, decidir se ele continua instalado.
 4. Host: tirar o `enx…` da `vmbr1` (voltar o `.bak` de `/etc/network/interfaces`) e o trecho de `vmbr1` do sysctl;
-   apagar os `.bak` só depois de conferir. O adaptador **continua plugado**: só sai do USB com o host desligado.
+   apagar os `.bak` só depois de conferir.
 5. OPNsense: `qm rollback 212 antes-poc-b` ou manter a configuração; `onboot` de volta para 0; tirar os monitores do
    Kuma.
 6. Exportar a configuração final **sem chaves privadas** para levar ao trabalho.
@@ -285,7 +279,6 @@ PersistentKeepalive = 25
 | Conflito de IP ao voltar um PC para casa com o 1:1 ativo | desativar o IP virtual primeiro (6.4) |
 | Host com IP na rede interna vira atalho | não dar IP ao host na `vmbr1`; RA desligado |
 | Uso do dia a dia lento com o 10/100 | D1 |
-| Host reinicia ao mexer no USB | adaptador só entra/sai com o host desligado (Fase 3, passo 0); etiqueta "NÃO DESPLUGAR" no hub |
 | Adaptador ligado sem receber | checagem da Fase 3 (1a) no início de cada sessão; reset do USB pelo sistema |
 | Porta 51820 esquecida aberta | prazo D11 e fechamento obrigatório na Fase 10 |
 | Chave do cliente remoto vazar | ele gera a chave na própria máquina; revogar = desligar o peer (T10) |

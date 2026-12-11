@@ -2,6 +2,12 @@
 
 Formato: [SemVer](https://semver.org/lang/pt-BR/). Mais nova em cima.
 
+## [0.4.1] — 10/12/2026
+
+### Mudou
+- Teste do adaptador, planos A e B, README e borda do trabalho: tirados os detalhes que eram só do equipamento do
+  homelab (ficam no registro do homelab). Os resultados de rede do adaptador e a checagem de recepção continuam.
+
 ## [0.4.0] — 10/12/2026
 
 ### Novo
@@ -15,7 +21,7 @@ Formato: [SemVer](https://semver.org/lang/pt-BR/). Mais nova em cima.
 - `docs/borda-do-trabalho.md`: recomendação para o desenho final. O firewall/VPN fica num **aparelho exclusivo** (mini
   PC com OPNsense), **nunca numa VM dentro do Windows Server**, com uma tabela de motivos (disponibilidade, invasão,
   atualizações, migração do Server 2016, exposição da WAN). Também traz a escolha do aparelho e das placas (Intel),
-  nobreak, tomada com terra, plano B e a entrada da internet por cabo ou fibra **SFP** (link dedicado × GPON, módulos
+  nobreak, plano B e a entrada da internet por cabo ou fibra **SFP** (link dedicado × GPON, módulos
   compatíveis).
 
 ### Mudou
@@ -26,13 +32,12 @@ Formato: [SemVer](https://semver.org/lang/pt-BR/). Mais nova em cima.
 ### Novo
 - Resultado do teste do adaptador USB → Ethernet da versão B (`docs/teste-adaptador-usb.md`): chip CH397, 10/100,
   funciona a 91–93 Mb/s sem perda; na primeira conexão chegou a não receber nada até um reset do USB; o modo NCM é
-  instável; **desplugar com o host ligado reiniciou o host**.
+  instável.
 
 ### Mudou
-- Versão B: material físico e D1 com o adaptador testado; Fase 3 com o passo 0 (adaptador só entra e sai com o host
-  desligado) e a checagem de recepção (1a), repetida no início de cada sessão; riscos e seção 6.3 com o reinício pelo
-  USB; Fase 10 mantém o adaptador plugado.
-- Versão A: Fase 8 com o mesmo cuidado.
+- Versão B: material físico e D1 com o adaptador testado; Fase 3 com a checagem de recepção (1a), repetida no início
+  de cada sessão; riscos e seção 6.3 com o adaptador sem receber.
+- Versão A: Fase 8 com a mesma checagem.
 - README: estado atualizado e link para o teste.
 
 ### Corrigido

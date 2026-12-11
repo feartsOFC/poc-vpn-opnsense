@@ -27,25 +27,12 @@ Adaptador que vai ser a porta física da **rede interna** na versão B (`vmbr1`)
 | 90 s de ping com download junto | ✅ 0 perdidos de 450, nenhum erro [V] |
 | 3 reconexões simuladas (`authorized` 0 → 1) | ✅ Voltou a receber nas 3 [V] |
 | Boot a frio com ele conectado | ✅ Recebeu 74 pacotes em 10 s [V] |
-| **Desplugar fisicamente com o host ligado** | ❌ **O host reiniciou na hora** (ver abaixo) [V] |
-
-## O reinício ao desplugar
-- O log do host para de repente, sem sequência de desligamento. Não ficou registro de pânico (pstore vazio) [V].
-- Neste host, **nenhum software consegue reiniciar a máquina sozinho**. Um kernel panic congela em vez de reiniciar
-  (`kernel.panic=0`), e o watchdog está desligado [V].
-- Os contadores dos discos de "ligou" e de "desligamento inseguro" subiram 1 cada. Ou seja, a energia foi cortada de
-  verdade, como num reset de hardware [V].
-- O mesmo host já tinha reiniciado ao desconectar outras coisas do USB, antes deste adaptador [D usuário].
-- Causa: **elétrica, no host** (porta, fonte, aterramento ou o controle de energia da placa-mãe), não no driver nem no
-  adaptador [I]. A investigação detalhada fica no registro do homelab, fora deste repositório.
 
 ## Conclusão para a PoC
 O adaptador **serve** para a versão B: 100 Mb/s chegam para DHCP, navegação, RDP e cópia de arquivos pela VPN. O
-gargalo do cliente remoto é a internet dele, não a placa. Ele exige dois cuidados, que estão na Fase 3 do plano B:
+gargalo do cliente remoto é a internet dele, não a placa. Ele exige um cuidado, que está na Fase 3 do plano B:
 
-1. **Nunca plugar nem desplugar nada do USB do host com ele ligado.** O adaptador fica conectado o tempo todo; para
-   tirar, só com o host desligado num horário combinado.
-2. **Conferir que ele recebe antes de cada sessão de testes.** Se a contagem de pacotes recebidos não sobe em 10 s,
+1. **Conferir que ele recebe antes de cada sessão de testes.** Se a contagem de pacotes recebidos não sobe em 10 s,
    reiniciar o USB dele pelo sistema (sem desplugar):
    ```sh
    I=enx…            # nome da interface

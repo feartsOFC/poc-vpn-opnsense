@@ -19,8 +19,7 @@ Server, nem dentro de qualquer máquina que também faça outro serviço.
 
 **Por que a PoC usa VM:** no homelab, o OPNsense roda numa VM do Proxmox só porque é **teste**, num hipervisor que
 não é o servidor Windows. Os resultados de regras, VPN e desempenho valem para o aparelho próprio. Já a
-disponibilidade (o que acontece quando o host reinicia) **não** representa a produção, e a PoC mostrou isso: no host
-de teste, um reinício derruba tudo.
+disponibilidade (o que acontece quando o host reinicia) **não** representa a produção.
 
 ## O aparelho
 - **Mini PC com 2 ou mais portas de rede**, com o OPNsense instalado direto no disco (sem Windows e sem hipervisor).
@@ -28,7 +27,6 @@ de teste, um reinício derruba tudo.
 - **Placas de rede Intel** (i210/i225/i226/i350 para gigabit; X520/X710 para 10G SFP+). O OPNsense roda sobre
   FreeBSD, e Intel é a família com melhor suporte. Evitar Realtek.
 - **Nobreak** para o firewall e o modem/ONT da operadora. Sem internet, não há VPN.
-- **Tomada com terra** (NBR 5410). A PoC mostrou que, sem terra, tirar um cabo do equipamento pode reiniciar a máquina.
 - **Plano B:** guardar a configuração exportada do OPNsense (**sem** as chaves privadas no mesmo lugar) e manter o
   roteador antigo configurado, pronto para ligar no lugar.
 - Se a empresa preferir virtualizar a borda mesmo assim, que seja num **hipervisor dedicado só a isso** (ex.:
@@ -68,5 +66,5 @@ Cuidados com SFP:
 1. Firewall/VPN num **aparelho exclusivo**, fora do Windows Server (regra do briefing + tabela acima).
 2. A internet chega por **GPON e a empresa tem IP fixo** (10/12). WAN em RJ45 a partir da ONT, sem SFP e sem DNS
    dinâmico. Falta confirmar com a operadora: ONT em bridge e como o IP fixo é entregue (PPPoE, estático ou DHCP).
-3. Nobreak e tomada aterrada para o firewall e o equipamento da operadora.
+3. Nobreak para o firewall e o equipamento da operadora.
 4. Plano B com o roteador atual guardado e configurado.

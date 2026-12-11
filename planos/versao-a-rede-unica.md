@@ -186,14 +186,13 @@ Get-NetConnectionProfile   # se virou Public: Set-NetConnectionProfile -Interfac
   ~47 Mbps.
 - Ao ligar: `lsusb` e `ethtool` (o adaptador testado em 10/12 é um CH397 `1a86:e397`, driver `cdc_ether`, `100Mb/s`);
   conferir que ele **recebe** pacotes, e não só envia; se cair com economia de energia do USB, desligar o autosuspend do
-  adaptador. **Plugar e desplugar só com o host desligado**: desplugar com ele ligado reiniciou o host
-  ([teste](../docs/teste-adaptador-usb.md)).
+  adaptador ([teste](../docs/teste-adaptador-usb.md)); não desconectar durante o teste (sai da ponte).
 
 ### Fase 9 — Encerramento (no prazo D5)
 1. **Fechar a porta** no AirPort e conferir que o T5 deixou de conectar.
 2. Desligar a instância WireGuard (ou `qm rollback 212 antes-poc-wg` para voltar tudo de uma vez).
 3. Se a Fase 7 rodou: `& "$env:PUBLIC\voltar-rede-poc.ps1"` nos dois PCs; conferir o 1º salto .1 e o perfil Private.
-4. Se a Fase 8 rodou: tirar o adaptador da `vmbr1` (ele continua plugado; sai do USB só com o host desligado).
+4. Se a Fase 8 rodou: tirar o adaptador da `vmbr1`.
 5. `onboot` de volta para 0.
 6. Exportar a configuração final **sem as chaves privadas** (tirar as `privkey` do XML) para levar como referência.
 7. `homelab-testar depois`; apagar o snapshot quando não precisar mais (`qm delsnapshot 212 antes-poc-wg`).
