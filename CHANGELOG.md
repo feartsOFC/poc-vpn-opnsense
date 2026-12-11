@@ -2,6 +2,13 @@
 
 Formato: [SemVer](https://semver.org/lang/pt-BR/). Mais nova em cima.
 
+## [0.6.0] — 11/12/2026
+
+### Novo
+- Fase 7: peer `remoto1` cadastrado com a chave do relatório do cliente remoto (sem colisão de rede).
+- Fase 8: UDP 51820 aberta no roteador de casa por NAT-PMP, sem prazo (decisão registrada como D11); senha root
+  trocada antes de abrir. Limite do NAT-PMP (some se o roteador reiniciar) anotado.
+
 ## [0.5.0] — 10/12/2026
 
 ### Novo

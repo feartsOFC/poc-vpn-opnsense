@@ -10,16 +10,17 @@ Andamento das fases do [plano B](../planos/versao-b-duas-redes.md). Classes: [V]
 | 2 — OPNsense para a rede interna | ✅ Feita | 10/12/2026 |
 | 3 — Adaptador na `vmbr1` | ⏸ Esperando um **switch só da rede interna** (o adaptador não pode ir no switch de casa: seria DHCP duplo) | — |
 | 4–6 — PCs e VM SRV-WIN | ⏸ Depende da Fase 3 | — |
-| 7 — WireGuard | ◐ Lado do OPNsense pronto; falta o peer `remoto1` (chave pública do cliente remoto, gerada pelo script) | 10/12/2026 |
-| 8 — Abrir a porta | ⏸ Só com autorização no dia | — |
+| 7 — WireGuard | ◐ OPNsense pronto e peer `remoto1` cadastrado; falta o cliente remoto rodar a Conectar (sem SRV-WIN ainda, só dá para testar o túnel, T5) | 10–11/12/2026 |
+| 8 — Abrir a porta | ✅ UDP 51820 aberta no roteador de casa, **sem prazo** (decisão do responsável); senha root trocada antes | 11/12/2026 |
 | 9–10 | ⏸ | — |
 
 ## Decisões tomadas em 10/12/2026 [D]
 - Versão executada: **B**.
 - D2: rede interna `172.20.77.0/24` (OPNsense .1, DHCP .100–.199, reservas .10/.20/.23).
 - D8: DNS da rede interna no **Unbound do OPNsense**, resolvendo sozinho; só o domínio `home` vai ao DNS de casa.
-- Senha root do OPNsense: **mantida a de fábrica por ser ambiente de teste**. Pelo plano, ela tem que ser trocada
-  **antes de abrir a porta** (Fase 8).
+- Senha root do OPNsense: mantida a de fábrica nas Fases 1–7 (ambiente de teste); **trocada pelo responsável antes de
+  abrir a porta** (11/12).
+- D11 (prazo da porta aberta): **sem prazo** (11/12). Fica registrada como exceção até o fim da PoC.
 - VM do OPNsense liga sozinha e em primeiro no boot do host (`onboot=1`, ordem 1, 30 s).
 - Configuração feita pela **API do OPNsense** (chave de API do root, guardada fora do repositório; apagar na Fase 10).
 
@@ -53,9 +54,21 @@ Andamento das fases do [plano B](../planos/versao-b-duas-redes.md). Classes: [V]
 | WG_POC | 90 | qualquer → qualquer: block | ativa |
 
 - Conferido no OPNsense: `wg0` no ar com 10.99.77.1, escutando na 51820, regras carregadas no firewall.
-- Falta: cadastrar o peer `remoto1` quando chegar a chave pública do cliente remoto (`VPN-PoC-relatorio.txt`).
+- 11/12: chegou o `VPN-PoC-relatorio.txt` do cliente remoto (Windows 11 Pro; nenhuma colisão de rede com a PoC).
+  Peer `remoto1` cadastrado com a chave pública dele, IP de túnel `10.99.77.2/32` [V carregado no `wg show`, aguardando
+  o primeiro handshake].
+
+## Fase 8 [V 11/12/2026]
+- O roteador de casa é um AirPort: não tem página web e o app dele reinicia o aparelho ao salvar. Usamos **NAT-PMP**
+  (o mesmo pedido que um videogame faz para abrir porta): pedido de UDP 51820 externa → 51820 do OPNsense, validade
+  máxima. O AirPort **aceitou** (resposta conferida). Sem reinício, sem queda da internet.
+- Limite: redirecionamento por NAT-PMP **some se o roteador reiniciar**. Se o túnel parar de fechar depois de uma queda
+  de energia/reinício do roteador, refazer o pedido.
+- Só UDP 51820. 3389 e 445 continuam fechadas para a internet; a página do OPNsense só aceita a rede de casa.
+- **No trabalho não vale:** lá o OPNsense é a borda e recebe o IP fixo direto (bridge na ONT); não há NAT-PMP no meio.
 
 ## Pegadinhas encontradas (valem para o trabalho)
+- NAT-PMP responde para o IP que fez o pedido: quem pede tem que ser o próprio firewall (ou um pedido em nome dele).
 - **Console, opção 2 ("Set interface IP address"):** responder "não" à pergunta "enable the DHCP server on LAN"
   **apaga as faixas de DHCP do dnsmasq** daquela interface. Recriar a faixa logo depois (ou trocar o IP pela página).
 - **Atribuir o `wg0` pela API nova não ativa a interface:** ela fica criada mas desligada. Foi preciso marcar
