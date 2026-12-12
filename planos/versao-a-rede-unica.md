@@ -1,7 +1,7 @@
 # Plano — PoC em casa da VPN do trabalho (OPNsense VM212 + WireGuard)
 
 Criado em 09/12/2026 (-03), revisado no mesmo dia com o briefing do trabalho ("VPN para acesso remoto aos serviços do
-servidor Windows"). **Só plano: nada foi alterado.**
+servidor Windows"). **Só plano: não executada** (a versão B foi a escolhida em 10/12/2026). O estado descrito abaixo é o de 09/12.
 Classes: [V] verificado · [D] declarado · [I] inferido · [?] desconhecido.
 
 > **Versão A (rede única, modelo 1a).** Existe uma versão alternativa com duas redes (interna atrás do OPNsense e

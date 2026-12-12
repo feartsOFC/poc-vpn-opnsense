@@ -2,6 +2,17 @@
 
 Formato: [SemVer](https://semver.org/lang/pt-BR/). Mais nova em cima.
 
+## [0.13.1] — 12/12/2026
+
+### Corrigido
+- Plano B atualizado com o que foi executado, marcado **[revisto]**: o SRV-WIN é a VM213 **no Proxmox**, na ponte da
+  rede interna (não dentro do PC Bruno, nem no Hyper-V, nem no VirtualBox). Desenho, D4, Fase 6, T2 e Fase 10 corrigidos;
+  D1, D2, D5, D6, D8 e D11 marcadas como decididas; PCs com o cabo na rede interna e o Wi-Fi na rede de casa.
+- Registro da execução: D5 decidida, dúvida da reserva do PC Lucas resolvida, regra 5 da WAN com a porta já
+  encaminhada, legenda "PoC B 1/2/3" das regras no log, T11 e T12 listados como pendentes, ordem dos testes.
+- README: script do cliente já usado (11/12), prazo da porta conforme a D11, versão 0.x = planejamento e execução.
+- Plano A marcado como não executado.
+
 ## [0.13.0] — 12/12/2026
 
 ### Novo

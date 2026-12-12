@@ -5,15 +5,15 @@ Andamento das fases do [plano B](../planos/versao-b-duas-redes.md). Classes: [V]
 ## Resumo
 | Fase | Estado | Data |
 |---|---|---|
-| 0 — Antes de montar | Parcial: adaptador USB testado ([teste](teste-adaptador-usb.md)); D3 (edição do Windows dos PCs) e D5 ainda abertas | 10/12/2026 |
+| 0 — Antes de montar | Parcial: adaptador USB testado ([teste](teste-adaptador-usb.md)); D5 decidida em 11/12; **D3 (edição do Windows dos PCs) ainda aberta** | 10/12/2026 |
 | 1 — Preparação | ✅ Feita | 10/12/2026 |
 | 2 — OPNsense para a rede interna | ✅ Feita | 10/12/2026 |
 | 3 — Adaptador na `vmbr1` | ✅ Feita, com um **switch só da rede interna** | 12/12/2026 |
 | 4–5 — PCs na rede interna | ✅ PC Lucas (.23) e PC Bruno (.20) pelo cabo; Wi-Fi na rede de casa | 12/12/2026 |
-| 6 — SRV-WIN | ✅ VM no **Proxmox** (D4 revista), 172.20.77.10; os dois PCs abrem SMB e RDP sem VPN | 11–12/12/2026 |
-| 7 — WireGuard | ✅ Túnel do cliente remoto fechando (**T5 ok**); falta o cliente remoto testar o SRV-WIN (T6–T9) | 10–11/12/2026 |
+| 6 — SRV-WIN | ✅ VM213 **no Proxmox** (D4 revista: não no PC Bruno, nem Hyper-V, nem VirtualBox), 172.20.77.10; os dois PCs abrem SMB e RDP sem VPN | 11–12/12/2026 |
+| 7 — WireGuard | ✅ Túnel do cliente remoto fechando (**T5 ok**); acesso ao SRV-WIN testado na Fase 9 | 10–11/12/2026 |
 | 8 — Abrir a porta | ✅ UDP 51820 aberta no roteador de casa, **sem prazo** (decisão do responsável); senha root trocada antes | 11/12/2026 |
-| 9 — Testes | Em andamento: T1, T3–T9 ok; falta T10 (com o cliente remoto) | 12/12/2026 |
+| 9 — Testes | Em andamento: T1, T3–T9 ok; faltam T10 (com o cliente remoto), T11 e T12 | 12/12/2026 |
 | 10 — Encerramento | ⏸ | — |
 
 ## Decisões tomadas em 10/12/2026 [D]
@@ -39,7 +39,7 @@ Andamento das fases do [plano B](../planos/versao-b-duas-redes.md). Classes: [V]
 - Unbound: resolvendo sozinho + encaminhamento só do domínio `home`. Testado no OPNsense: nomes `.home` resolvem pelo
   DNS de casa; google.com e g1.globo.com pelo Unbound.
 - Regra "LAN → qualquer" mantida; NAT de saída automático já cobre 172.20.77.0/24.
-- [?] A reserva do PC Lucas usa o MAC registrado; conferir na Fase 4 (com Hyper-V o Windows pode sair por outro MAC).
+- A reserva do PC Lucas usa o MAC registrado. Conferido na Fase 4 (12/12): o IP ficou na placa física e a reserva bateu.
 
 ## Decisões tomadas em 11–12/12/2026 [D]
 - **D4 revista:** o SRV-WIN vira uma **VM no próprio Proxmox**, na ponte da rede interna, e não uma VM dentro do PC
@@ -93,10 +93,12 @@ Detalhe do NAT (saída, túnel e o NAT duplo de casa): [`nat-rede-interna.md`](n
 | T4 | ✅ de fora, TCP 3389, 445 e 51820 no IP público **não respondem** (3 sondas no Brasil, 100% de perda); as mesmas sondas alcançam um site de controle (0% de perda) | Globalping [V] |
 | T5 | ✅ (11/12) | — |
 | T6 | ✅ o cliente remoto copiou o `teste-512MB.bin` pelo túnel a **~11 MB/s** (≈ 90 Mb/s, medido no Windows dele), praticamente igual à cópia dentro da rede interna. A estimativa do plano (teto ~47 Mb/s de upload) ficou abaixo do real. O caminho dele não passa pelo adaptador USB (o SRV-WIN e o OPNsense conversam dentro do Proxmox). **SHA-256 da cópia bate** com o original | relato do cliente remoto [D] + contador do WireGuard [V] |
+| T7 | ✅ RDP do cliente remoto no SRV-WIN como `vpnteste`, **só em TCP** (UDP 3389 fechada por decisão do responsável): o cliente remoto ficou **satisfeito com a fluidez** | log do firewall [V] + relato [D] |
 | T8 | ✅ do túnel, **bloqueados e no log com 10.99.77.2**: painel do OPNsense 172.20.77.1:80, PC Bruno 172.20.77.20 nas portas 445, 443 e 80 (o cliente remoto confirmou que `\\172.20.77.20` não abre). `https://10.0.77.43` também não abre para o cliente remoto, mas **nem chega ao túnel** (nada no log): o script dele só manda pelo túnel 10.99.77.0/24 e 172.20.77.0/24, então a rede de casa já fica fora pela rota do próprio cliente; se ele forçasse a rota, a regra 90 bloquearia [I]. Na rede interna, 172.20.77.1 e 10.0.77.43 abrem o painel, como esperado | log do firewall [V] + relato [D] |
 | T9 | ✅ `ping -n 50 172.20.77.10`: **pela VPN** (outro estado → SP) 0% de perda, mín **31 ms**, méd **44 ms**, máx **181 ms**; **dentro da rede interna** (PC no cabo) 0% de perda, < 1 ms. Os 31 ms são a distância + as duas operadoras; o pico de 181 ms é variação isolada (a média ficou perto do mínimo), provavelmente do Wi-Fi ou da internet do lado dele [I] | relato [D] |
-| T7 | ✅ RDP do cliente remoto no SRV-WIN como `vpnteste`, **só em TCP** (UDP 3389 fechada por decisão do responsável): o cliente remoto ficou **satisfeito com a fluidez** | log do firewall [V] + relato [D] |
 | T10 | ⏳ com o cliente remoto | — |
+| T11 | ⏳ teste de internet nos PCs **durante** uma cópia/RDP pela VPN | — |
+| T12 | ⏳ uso simultâneo: os dois PCs e o cliente remoto no SRV-WIN ao mesmo tempo (o Server aceita 2 sessões RDP administrativas) | — |
 
 SHA-256 do `teste-512MB.bin` (para conferir a cópia do cliente remoto):
 `3CAAFE3CB1D0833B593D6375984EC7B58AC573E11EEED1D3EA084CA5B4BAE35A`
@@ -105,11 +107,11 @@ SHA-256 do `teste-512MB.bin` (para conferir a cópia do cliente remoto):
 - WireGuard ligado; instância `wg-poc`, porta UDP 51820, túnel `10.99.77.1/24`, chaves geradas no próprio OPNsense
   (a privada não sai de lá). Dispositivo `wg0` atribuído como **WG_POC** e ativado.
 - Aliases: `SRV_WIN` = 172.20.77.10 · `PCS` = .20/.23 · `REMOTO1` = 10.99.77.2 · `PORTAS_SRV` = 445, 3389.
-- Regras (todas com log):
+- Regras (todas com log; no log aparecem pela descrição "PoC B 1" = 10/20, "PoC B 2" = 30, "PoC B 3" = 90):
 
 | Interface | # | Regra | Estado |
 |---|---|---|---|
-| WAN | 5 | UDP qualquer → endereço da WAN:51820 | ativa (a porta **não** está encaminhada no roteador) |
+| WAN | 5 | UDP qualquer → endereço da WAN:51820 | ativa (a porta está encaminhada no roteador desde 11/12, Fase 8) |
 | WG_POC | 10 | REMOTO1 → SRV_WIN, TCP 445 e 3389 | ativa |
 | WG_POC | 20 | REMOTO1 → SRV_WIN, ICMP echo | ativa |
 | WG_POC | 30 | REMOTO1 → PCS, TCP 3389 | **desativada até a D3** |
@@ -130,7 +132,8 @@ SHA-256 do `teste-512MB.bin` (para conferir a cópia do cliente remoto):
   (~1–2 min sem internet em casa) e o redirecionamento sobrevive a reinícios.
 - **T5 ✅:** logo depois, o OPNsense registrou o handshake do `remoto1`, vindo do IP público da casa do cliente remoto,
   com o tráfego de keepalive subindo.
-- Só UDP 51820. 3389 e 445 continuam fechadas para a internet; a página do OPNsense só aceita a rede de casa.
+- Só UDP 51820. 3389 e 445 continuam fechadas para a internet (conferido no T4); pela WAN, a página do OPNsense só aceita
+  a rede de casa.
 - **No trabalho não vale:** lá o OPNsense é a borda e recebe o IP fixo direto (bridge na ONT); não há NAT-PMP no meio.
 
 ## Pegadinhas encontradas (valem para o trabalho)

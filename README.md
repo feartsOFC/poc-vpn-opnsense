@@ -41,11 +41,11 @@ Duplo clique em `cliente-remoto/VPN-PoC.cmd`, aceitar o pedido de administrador 
 3. **Testar:** portas 445/3389, handshake e latência → `VPN-PoC-teste.txt`.
 4. **Remover:** apaga o túnel, a chave e os atalhos (e, se quiser, o WireGuard).
 
-Ainda não foi rodado em nenhum Windows: testar antes num PC da rede interna.
+Usado pelo cliente remoto em 11/12/2026 (Windows 11 Pro): o relatório chegou sem colisão de rede e o túnel fechou (T5).
 
 ## Regras que valem em qualquer versão
 - No trabalho, o firewall/VPN fica num **aparelho só dele**, nunca numa VM dentro do Windows Server ([detalhes](docs/borda-do-trabalho.md)). Na PoC ele é uma VM só porque é teste.
-- 3389 e 445 **nunca** abertos para a internet; só a UDP 51820 do WireGuard, com prazo e fechamento obrigatório.
+- 3389 e 445 **nunca** abertos para a internet; só a UDP 51820 do WireGuard, com fechamento obrigatório no fim (na PoC: sem prazo até a Fase 10, D11).
 - Chave privada gerada na máquina do usuário; para o servidor vai só a pública.
 - Cada usuário da VPN só alcança o que a regra dele libera; o resto é bloqueado e fica no log.
 
@@ -55,7 +55,7 @@ Ainda não foi rodado em nenhum Windows: testar antes num PC da rede interna.
 
 | Versão | Quando sobe |
 |---|---|
-| **0.x** | Fase de planejamento (agora) |
+| **0.x** | Planejamento e execução, até terminarem os testes (agora) |
 | **1.0.0** | PoC executada, com os resultados dos testes no repositório |
 | **MAJOR** (depois do 1.0) | Muda o desenho (outra topologia, outra faixa de IP) ou o script exige que os clientes já configurados refaçam tudo |
 | **MINOR** | Plano, fase, teste ou decisão nova; função nova no script; resultado de teste registrado |

@@ -1,6 +1,9 @@
 # Plano alternativo (versão B) — duas redes: INTERNA atrás do OPNsense e EXTERNA = rede de casa
 
-Criado em 09/12/2026 (-03). **Só plano: nada foi alterado.** Testes e validações na rede de casa, para levar ao trabalho.
+Criado em 09/12/2026 (-03). **Executado a partir de 10/12/2026**: o andamento real está em
+[`docs/execucao-versao-b.md`](../docs/execucao-versao-b.md). Onde a execução mudou o plano, o texto abaixo traz
+**[revisto]**; a principal mudança é o **SRV-WIN como VM no Proxmox** (não dentro do PC Bruno, nem no Hyper-V, nem no
+VirtualBox). Testes e validações na rede de casa, para levar ao trabalho.
 A versão A (rede única, modelo 1a) continua em [`versao-a-rede-unica.md`](versao-a-rede-unica.md).
 Classes: [V] verificado · [D] declarado · [I] inferido · [?] desconhecido.
 
@@ -13,11 +16,13 @@ com o teste de internet (seção 6) e só seguem se ele passar. Existe um plano 
 ## 1. O que muda em relação à versão A
 - Na versão A, o OPNsense só recebia a VPN e os PCs ficavam na rede de casa. Aqui o OPNsense passa a ser o **roteador,
   firewall, DHCP, DNS e VPN de uma rede separada**, que é o desenho **1b** do briefing (o mais seguro).
-- Um **Windows Server de verdade** (VM dentro do PC Bruno) faz o papel do servidor do trabalho.
+- Um **Windows Server de verdade** faz o papel do servidor do trabalho: **[revisto]** a VM `srv-win` roda **no Proxmox**
+  (VM213), ligada direto na ponte da rede interna. O plano original era uma VM dentro do PC Bruno (Hyper-V ou
+  VirtualBox); ver D4.
 - Na PoC, o OPNsense é uma VM do Proxmox porque é teste. **No trabalho, ele vai num aparelho exclusivo, nunca numa VM
   dentro do Windows Server** ([`docs/borda-do-trabalho.md`](../docs/borda-do-trabalho.md)).
 - **Três clientes**, decididos em 09/12:
-  - **cliente 1:** PC Bruno, no Windows de fora da VM, dentro da rede interna e **sem VPN** (funcionário no escritório);
+  - **cliente 1:** PC Bruno, dentro da rede interna e **sem VPN** (funcionário no escritório);
   - **cliente 2:** PC Lucas, dentro da rede interna e **sem VPN**;
   - **cliente 3:** **cliente remoto**, uma máquina em outro estado, pela internet com **WireGuard** (usuário remoto). É o
     único cliente VPN e o teste mais próximo do caso real.
@@ -35,10 +40,12 @@ REDE EXTERNA = casa 10.0.77.0/24 (AirPort .1, CTs, Pi-hole)
   └─ iMac/Proxmox ── nic0 ─ vmbr0 ─ [WAN 10.0.77.43] OPNsense VM212 [LAN 172.20.77.1] ─ vmbr1 ─ adaptador USB ─┐
                                                                                                               │
 REDE INTERNA 172.20.77.0/24 (DHCP, DNS, firewall e VPN = OPNsense)                                switch interno
-  ├─ PC Lucas      172.20.77.23 (reserva DHCP)  — cliente 2, sem VPN                                       │
-  ├─ PC Bruno       172.20.77.20 (reserva DHCP)  — cliente 1, sem VPN (Windows fora da VM) ──────────────────┤
-  │    └─ VM srv-win 172.20.77.10 (reserva DHCP)  — "Windows Server do trabalho" (rede em ponte) ────────────┘
+  ├─ VM srv-win     172.20.77.10 (IP fixo)       — "Windows Server do trabalho", VM213 **no Proxmox**, na vmbr1  [revisto]
+  ├─ PC Lucas       172.20.77.23 (reserva DHCP)  — cliente 2, sem VPN (cabo) ───────────────────────────────────┤
+  ├─ PC Bruno       172.20.77.20 (reserva DHCP)  — cliente 1, sem VPN (cabo) ───────────────────────────────────┘
   └─ túnel WireGuard 10.99.77.0/24                — cliente remoto = 10.99.77.2
+
+[revisto] Os PCs têm duas placas: o **cabo** vai para o switch interno e o **Wi-Fi** continua na rede de casa.
 ```
 
 - **"O Proxmox na rede interna":** o host fica **ligado fisicamente** às duas redes (é ele que hospeda o OPNsense), mas
@@ -51,8 +58,8 @@ REDE INTERNA 172.20.77.0/24 (DHCP, DNS, firewall e VPN = OPNsense)              
 ## 3. Material físico
 | Item | Observação |
 |---|---|
-| Adaptador USB-C → Ethernet | **Testado em 10/12/2026** ([`docs/teste-adaptador-usb.md`](../docs/teste-adaptador-usb.md)): hub USB-C com chip CH397, **10/100**, driver do próprio Linux. Funciona (91–93 Mb/s, 0% de perda sob carga), mas os dois PCs e a VM **dividem ~94 Mbps** de internet (hoje a linha dá ~530) e a cópia pela VPN fica em ~11 MB/s |
-| Switch pequeno não gerenciável | Para o adaptador, o PC Bruno e o PC Lucas. **Etiquetar "REDE INTERNA"**: se alguém ligar este switch no switch de casa, dois DHCPs disputam a rede da casa inteira |
+| Adaptador USB-C → Ethernet | **Testado em 10/12/2026** ([`docs/teste-adaptador-usb.md`](../docs/teste-adaptador-usb.md)): hub USB-C com chip CH397, **10/100**, driver do próprio Linux. Funciona (91–93 Mb/s, 0% de perda sob carga), mas os dois PCs **dividem ~94 Mbps** de internet (hoje a linha dá ~530). **[revisto]** O SRV-WIN fica dentro do Proxmox e **não passa** pelo adaptador. Medido: ~11 MB/s nas cópias dentro da rede interna e pela VPN (T1, T6) |
+| Switch pequeno não gerenciável | Para o adaptador, o PC Bruno e o PC Lucas (**em uso desde 12/12**). **Etiquetar "REDE INTERNA"**: se alguém ligar este switch no switch de casa, dois DHCPs disputam a rede da casa inteira |
 | Cabos | Do iMac até o switch interno e do switch até os PCs. [?] Distância física entre o iMac e os PCs |
 
 ## 4. O que depende dos PCs hoje, e como fica [D `docs/dependencies.md`, V no código de `homelab-copia-windows.py`]
@@ -75,16 +82,16 @@ As reservas .20/.23 no AirPort continuam valendo, e o AirPort não entrega esses
 ## 5. Decisões pendentes
 | # | Decisão | Sugestão |
 |---|---|---|
-| D1 | Adaptador 10/100 ou gigabit | **10/100 testado e aprovado para a PoC** (10/12). Gigabit (USB 3, chip RTL8153 ou AX88179) só se os PCs forem usados normalmente durante dias de teste. |
-| D2 | Rede interna | `172.20.77.0/24` (OPNsense .1, DHCP .100–.199, reservas .10/.20/.23) |
+| D1 | Adaptador 10/100 ou gigabit | **Decidido: 10/100**, testado e aprovado para a PoC (10/12). Gigabit (USB 3, chip RTL8153 ou AX88179) só se os PCs forem usados normalmente durante dias de teste. |
+| D2 | Rede interna | **Decidido (10/12):** `172.20.77.0/24` (OPNsense .1, DHCP .100–.199, reservas .20/.23; o SRV-WIN usa .10 fixo) |
 | D3 | Edição do Windows dos PCs | Conferir em cada um (`(Get-CimInstance Win32_OperatingSystem).Caption`). **Home não aceita RDP de entrada nem tem Hyper-V.** O PC Lucas tem Hyper-V, então provavelmente é Pro [I] |
-| D4 | Virtualizador no PC Bruno | Hyper-V se for Pro (switch virtual "Externo" na placa de rede). VirtualBox em modo ponte se for Home ou se não quiser mexer na placa do PC |
-| D5 | Sistema da VM srv-win | Windows Server **2016** de avaliação, se a Microsoft ainda oferecer (o mais parecido com o do trabalho) [?]; senão 2022/2025 de avaliação (180 dias). 2 vCPU, 4 GB, 60 GB |
-| D6 | Máquina do cliente remoto | **Respondida em 09/12:** Windows (versão exata [?]); faixa de IP da rede dele [?]; ele tem **acesso total** (instala e desinstala). Configuração **por script** ([`cliente-remoto/`](../cliente-remoto/), ver Fase 7): a etapa Preparar devolve a versão do Windows e a faixa de IP e já avisa se colide com 172.20.77.x/10.99.77.x |
-| D11 | Prazo da porta 51820 aberta | Só nos dias de teste com o cliente remoto (ex.: no máximo 72 h), com a data de fechamento anotada aqui |
+| D4 | Onde roda a VM srv-win | **Decidido (11/12) [revisto]: VM no Proxmox** (VM213, ponte `vmbr1`), e não no PC Bruno. Assim nada muda na placa de rede do PC e o servidor não depende do PC ligado. A sugestão original era Hyper-V (switch "Externo") ou VirtualBox em ponte no PC Bruno; nenhum dos dois foi usado |
+| D5 | Sistema da VM srv-win | **Decidido (11/12):** Windows Server **2025** Standard de avaliação (180 dias), em inglês, Core (sem área de trabalho); 2 vCPU, 4 GB, **40 GB**. Instalação sem tela com [`srv-win/`](../srv-win/). A sugestão original era o 2016, o mais parecido com o do trabalho |
+| D6 | Máquina do cliente remoto | **Respondida em 09/12:** Windows (**11 Pro**, pelo relatório de 11/12); faixa de IP da rede dele sem colisão com a PoC (relatório de 11/12); ele tem **acesso total** (instala e desinstala). Configuração **por script** ([`cliente-remoto/`](../cliente-remoto/), ver Fase 7): a etapa Preparar devolve a versão do Windows e a faixa de IP e já avisa se colide com 172.20.77.x/10.99.77.x |
+| D11 | Prazo da porta 51820 aberta | **Decidido (11/12): sem prazo** até o fim da PoC (decisão do responsável); fecha na Fase 10. A sugestão era no máximo 72 h |
 | D12 | IP público dinâmico | A operadora já trocou o IP uma vez. Teste curto: mandar o IP do dia ao cliente remoto. Teste de vários dias: DDNS (plugin `os-ddclient` do OPNsense; seria um item novo, por isso fica como decisão) |
 | D7 | WoL durante o teste | (a) aceitar: PC Bruno fica ligado à noite ou a cópia do backup falha e avisa no Discord; (b) acordar pelo OPNsense (Services → Wake on LAN) ou com `etherwake -i vmbr1 <MAC>` no host, à mão; (c) mudar o script para também mandar o WoL pela `vmbr1` (repo homelab-scripts, versão nova). Sugestão: **(b)** para testes curtos, **(c)** se o teste durar dias |
-| D8 | DNS da rede interna | Unbound do OPNsense **resolvendo sozinho**, com só o domínio `home` encaminhado ao Pi-hole .33. Se o Pi-hole cair, só os nomes .home param; google.com continua |
+| D8 | DNS da rede interna | **Decidido (10/12):** Unbound do OPNsense **resolvendo sozinho**, com só o domínio `home` encaminhado ao Pi-hole .33. Se o Pi-hole cair, só os nomes .home param; google.com continua |
 | D9 | Monitoramento | 2 monitores no Kuma que já existe: ping 10.0.77.43 e TCP 10.0.77.20:445 (pelo 1:1) → Discord. Avisa se a rede interna cair |
 | D10 | No fim | Voltar os cabos (a rede interna some) ou manter por um prazo |
 
@@ -140,7 +147,7 @@ Mais: abrir google.com e g1.globo.com no navegador. Se falhar, **parar a fase e 
    recriá-la no passo 2 ([execução](../docs/execucao-versao-b.md)).
 2. DHCP (dnsmasq, que já é o usado): faixa .100–.199, gateway e DNS 172.20.77.1, reservas por MAC: PC Bruno
    `02:00:00:00:00:20` → .20, PC Lucas `02:00:00:00:00:23` → .23 (se o IP estiver no vEthernet do Hyper-V, usar o MAC
-   dele; conferir na Fase 4), srv-win → .10 (MAC da VM, na Fase 6).
+   dele; conferir na Fase 4) **[revisto]** não foi preciso: o IP ficou na placa física e as reservas bateram, srv-win → .10 (MAC da VM, na Fase 6).
 3. Unbound: modo resolvedor; Query Forwarding do domínio `home` → 10.0.77.33 (D8).
 4. Sem IPv6 na LAN (o resto do homelab também não usa).
 5. Confirmar a regra padrão "LAN → qualquer: pass" e o NAT de saída automático cobrindo 172.20.77.0/24.
@@ -174,16 +181,16 @@ Mais: abrir google.com e g1.globo.com no navegador. Se falhar, **parar a fase e 
    02:30 na manhã seguinte.
 3. D7: preparar o WoL escolhido.
 
-### Fase 6 — VM srv-win dentro do PC Bruno
-1. Criar a VM (D4/D5) com rede **em ponte** na placa do PC, para ela ganhar o próprio IP da rede interna. Anotar o MAC →
-   reserva .10 no OPNsense.
-2. No Windows Server: nome `SRV-WIN`, compartilhamento `Arquivos` (com uns arquivos de teste, incluindo um de ~200 MB),
+### Fase 6 — VM srv-win **[revisto: no Proxmox, VM213]**
+1. Criar a VM (D4/D5) **no Proxmox**, com a placa na ponte `vmbr1` (rede interna), IP fixo 172.20.77.10. *(Original:
+   VM no PC Bruno com rede em ponte na placa do PC e reserva .10 por MAC.)*
+2. No Windows Server: nome `SRV-WIN`, compartilhamento `Arquivos` (com uns arquivos de teste, incluindo um de ~200 MB; na execução, 512 MB aleatórios),
    RDP ligado, usuário de teste `vpnteste` sem admin.
 3. **Teste de internet 6.2** na VM.
-4. **Teste dos clientes 1 e 2 (como no escritório):** o PC Bruno, fora da VM, e o PC Lucas abrem `\\172.20.77.10\Arquivos` e
+4. **Teste dos clientes 1 e 2 (como no escritório):** o PC Bruno e o PC Lucas abrem `\\172.20.77.10\Arquivos` e
    entram por RDP na VM, sem VPN.
-5. Cuidado: se for Hyper-V com switch "Externo", a placa do PC Bruno passa a ser um `vEthernet`. Conferir de novo o IP
-   .20 (reserva por MAC), o perfil Private e o teste de backup da Fase 5.
+5. *(Só valia para a VM no PC Bruno, não usada:* com Hyper-V e switch "Externo", a placa do PC passaria a ser um
+   `vEthernet`, e seria preciso conferir de novo o IP .20, o perfil Private e o backup.)
 
 ### Fase 7 — WireGuard para o cliente remoto (ainda sem porta aberta)
 1. **Script do cliente remoto** ([`cliente-remoto/`](../cliente-remoto/): `cliente-wireguard.ps1` + `VPN-PoC.cmd`; ele dá duplo clique no `.cmd`
@@ -197,8 +204,7 @@ Mais: abrir google.com e g1.globo.com no navegador. Se falhar, **parar a fase e 
    - **Testar:** túnel rodando, portas 445/3389 do SRV-WIN, último handshake, 20 pings → `VPN-PoC-teste.txt` na Área de
      Trabalho (cobre T5, T6/T7 em parte e T9).
    - **Remover:** apaga o túnel, a chave e os atalhos; opcionalmente desinstala o WireGuard (Fase 10).
-   - [?] Ainda não foi rodado em nenhum Windows: testar antes no PC Lucas ou na VM srv-win e só então mandar ao
-     cliente remoto.
+   - [revisto] Usado pelo cliente remoto em 11/12: relatório recebido e túnel fechado (T5).
 2. VPN → WireGuard: instância `wg-poc`, porta 51820, túnel `10.99.77.1/24`; peer `remoto1` = 10.99.77.2/32 com a chave
    pública dele. Atribuir `wg0` como `WG_POC`.
 3. WAN: `pass` UDP qualquer → WAN address:51820 (o cliente remoto vem da internet, então a origem é qualquer).
@@ -236,7 +242,8 @@ PersistentKeepalive = 25
 1. Horário combinado com o cliente remoto e com alguém em casa: ao salvar, o AirPort **reinicia** e fica ~1–2 min sem
    internet **na casa e na rede interna**. Avisar antes, porque isso é uma queda curta prevista na regra de ouro.
 2. Utilitário AirPort (Mac M4 ou iPhone) → Rede → Configurações de Porta → UDP público 51820 → 10.0.77.43:51820 →
-   Atualizar. [?] Confirmar o caminho exato do menu no macOS 27/iOS.
+   Atualizar. **[revisto]** Feito pelo responsável no Utilitário AirPort em 11/12; antes, a tentativa por NAT-PMP não
+   funcionou (ver o registro da execução).
 3. **Teste de internet 6.2** nos PCs e na VM, logo depois do reinício.
 4. `curl -s ifconfig.me` no host → passar o IP ao cliente remoto (D12).
 
@@ -244,11 +251,11 @@ PersistentKeepalive = 25
 | # | Quem | Teste | Esperado |
 |---|---|---|---|
 | T1 | clientes 1 e 2 | `\\172.20.77.10\Arquivos` e RDP no SRV-WIN, sem VPN | ✔ (acesso de escritório) |
-| T2 | cliente 1 (Windows do PC Bruno) | o mesmo, enquanto a VM está no próprio PC | ✔ (o PC é cliente e hospedeiro ao mesmo tempo) |
+| T2 | cliente 1 (Windows do PC Bruno) | o mesmo, enquanto a VM está no próprio PC | **[revisto] não se aplica**: a VM ficou no Proxmox |
 | T3 | aparelho da casa (iPhone/CT) | `172.20.77.x` e SMB/RDP em 10.0.77.20/.23 | ✘ a rede interna fica fechada para a rede de casa (só .18/.34 passam pelo 1:1) |
 | T4 | cliente remoto **sem** VPN | `<IP público>:3389` e `:445` | ✘ fechadas, só a 51820 está encaminhada |
 | T5 | cliente remoto **com** VPN | handshake em VPN → WireGuard → Status | ✔ e o último handshake recente |
-| T6 | cliente remoto com VPN | abrir `Arquivos` e copiar o arquivo de 200 MB | ✔ e anotar MB/s (teto: upload da operadora, ~47 Mbps) |
+| T6 | cliente remoto com VPN | abrir `Arquivos` e copiar o arquivo de teste (na execução: 512 MB) | ✔ e anotar MB/s (estimativa: upload da operadora, ~47 Mbps; **medido: ~11 MB/s ≈ 90 Mb/s**) |
 | T7 | cliente remoto com VPN | RDP no SRV-WIN como `vpnteste` (e nos PCs, se a D3 permitir) | ✔ e anotar a impressão de fluidez |
 | T8 | cliente remoto com VPN | painel do OPNsense, `172.20.77.1`, CTs `10.0.77.x` | ✘ e aparece no log com 10.99.77.2 |
 | T9 | cliente remoto | `ping 172.20.77.10`, 50 pacotes | anotar mín/méd/máx (outro estado → SP) |
@@ -260,7 +267,8 @@ PersistentKeepalive = 25
 1. **Fechar a porta** no AirPort (de novo ~1–2 min sem internet) e confirmar com o cliente remoto que o túnel parou de conectar.
    Desligar o peer `remoto1`.
 2. Voltar os cabos dos PCs para o switch de casa (plano B, 6.4) e **remover os IPs virtuais 1:1** antes disso.
-3. VM srv-win: desligar ou apagar no PC Bruno (só com OK); se foi Hyper-V, decidir se ele continua instalado.
+3. VM srv-win **[revisto]**: desligar ou apagar a VM213 no Proxmox (só com OK), e a ISO e as senhas guardadas fora do
+   repositório. Nada a desfazer no PC Bruno.
 4. Host: tirar o `enx…` da `vmbr1` (voltar o `.bak` de `/etc/network/interfaces`) e o trecho de `vmbr1` do sysctl;
    apagar os `.bak` só depois de conferir.
 5. OPNsense: `qm rollback 212 antes-poc-b` ou manter a configuração; `onboot` de volta para 0; tirar os monitores do
@@ -293,5 +301,5 @@ PersistentKeepalive = 25
 - Se a D7 for (c): versão nova do homelab-scripts (SemVer, CHANGELOG, tag, release).
 
 ## 10. Tempo estimado
-Fases 1–3: ~1 h · Fases 4–5: ~40 min · Fase 6: ~1h30 (instalação do Windows Server) · Fases 7–8: ~1 h (depende da agenda do cliente remoto) · Fase 9: ~1 h ·
+Fases 1–3: ~1 h · Fases 4–5: ~40 min · Fase 6: ~1h30 (instalação do Windows Server; na execução, ~45 min sem tela no Proxmox, fora o download) · Fases 7–8: ~1 h (depende da agenda do cliente remoto) · Fase 9: ~1 h ·
 Encerramento: ~30 min.
