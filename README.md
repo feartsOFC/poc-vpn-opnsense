@@ -6,8 +6,8 @@ separada) e testa as regras por usuário.
 
 > Nomes de pessoas e MACs são **exemplos** (PC Bruno, PC Lucas, cliente remoto); os IPs são os da rede de teste.
 >
-> **Estado: em execução (versão B).** Fases 1, 2, 7 e 8 feitas em 10–11/12/2026: o túnel do cliente remoto já fecha (T5 ok).
-> A rede interna e o SRV-WIN esperam um switch. Andamento em [`docs/execucao-versao-b.md`](docs/execucao-versao-b.md). As decisões em aberto estão na seção 5 de cada plano.
+> **Estado: em execução (versão B).** Fases 1 a 8 feitas em 10–12/12/2026: o túnel do cliente remoto fecha (T5 ok), a rede
+> interna está no ar com um switch próprio e os dois PCs abrem o SRV-WIN (VM no Proxmox) sem VPN. Faltam os testes do cliente remoto (T6–T9). Andamento em [`docs/execucao-versao-b.md`](docs/execucao-versao-b.md). As decisões em aberto estão na seção 5 de cada plano.
 
 ## Conteúdo
 | Caminho | O que é |
@@ -18,6 +18,7 @@ separada) e testa as regras por usuário.
 | [`docs/execucao-versao-b.md`](docs/execucao-versao-b.md) | **Registro da execução** da versão B: o que já foi feito, decisões tomadas e pegadinhas encontradas |
 | [`docs/borda-do-trabalho.md`](docs/borda-do-trabalho.md) | **Recomendação para o trabalho:** firewall/VPN num **aparelho exclusivo**, nunca numa VM dentro do Windows Server; entrada da internet por cabo ou fibra (SFP) |
 | [`docs/teste-adaptador-usb.md`](docs/teste-adaptador-usb.md) | Teste do adaptador USB → Ethernet da rede interna (10/12): funciona a 100 Mb/s, com uma checagem de recepção antes de cada sessão |
+| [`srv-win/`](srv-win/) | Instalação sem tela do SRV-WIN (Windows Server 2025 de avaliação): arquivo de respostas e `setup.ps1` |
 | [`cliente-remoto/`](cliente-remoto/) | Script do cliente Windows: instala o WireGuard, gera a chave **na própria máquina**, conecta, testa e remove |
 
 ## Versão B em uma figura
@@ -25,8 +26,10 @@ separada) e testa as regras por usuário.
 INTERNET ── cliente remoto (outro estado) ──WireGuard UDP 51820──▶ IP público ─ AirPort ─▶ OPNsense WAN 10.0.77.43
 REDE DE CASA 10.0.77.0/24 (externa)                                         │
 REDE INTERNA 172.20.77.0/24 ◀── LAN 172.20.77.1 (DHCP/DNS/firewall) ────────┘
-  ├─ PC Bruno  .20  cliente 1, sem VPN ── VM SRV-WIN .10 ("Windows Server")
-  └─ PC Lucas .23  cliente 2, sem VPN
+  (switch próprio + adaptador USB do Proxmox; o Wi-Fi dos PCs fica na rede de casa)
+  ├─ VM SRV-WIN .10  ("Windows Server", no Proxmox)
+  ├─ PC Bruno   .20  cliente 1, sem VPN
+  └─ PC Lucas   .23  cliente 2, sem VPN
 ```
 
 ## Script do cliente (Windows)

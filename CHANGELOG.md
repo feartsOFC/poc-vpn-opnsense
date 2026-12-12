@@ -2,6 +2,20 @@
 
 Formato: [SemVer](https://semver.org/lang/pt-BR/). Mais nova em cima.
 
+## [0.8.0] — 12/12/2026
+
+### Novo
+- Fases 3 a 6 feitas: switch próprio da rede interna no adaptador USB do Proxmox; PC Bruno (.20) e PC Lucas (.23)
+  na rede interna pelo cabo, com o teste de internet ok; os dois abrem o SRV-WIN (SMB e RDP) sem VPN.
+- `srv-win/`: instalação sem tela do Windows Server 2025 de avaliação (arquivo de respostas com campos a preencher +
+  `setup.ps1` que cria usuário, pasta compartilhada, arquivo de teste de 512 MB e o firewall só para a rede interna e
+  o túnel).
+
+### Mudou
+- D4: o SRV-WIN é uma VM no Proxmox, e não dentro do PC Bruno. D5: Windows Server 2025 (Core, inglês).
+- Os PCs ficam com o Wi-Fi na rede de casa (saída de emergência e acesso ao Proxmox); o NAT 1:1 fica em aberto.
+- README: estado, desenho e a pasta nova.
+
 ## [0.7.0] — 11/12/2026
 
 ### Novo

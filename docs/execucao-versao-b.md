@@ -8,9 +8,10 @@ Andamento das fases do [plano B](../planos/versao-b-duas-redes.md). Classes: [V]
 | 0 — Antes de montar | Parcial: adaptador USB testado ([teste](teste-adaptador-usb.md)); D3 (edição do Windows dos PCs) e D5 ainda abertas | 10/12/2026 |
 | 1 — Preparação | ✅ Feita | 10/12/2026 |
 | 2 — OPNsense para a rede interna | ✅ Feita | 10/12/2026 |
-| 3 — Adaptador na `vmbr1` | ⏸ Esperando um **switch só da rede interna** (o adaptador não pode ir no switch de casa: seria DHCP duplo) | — |
-| 4–6 — PCs e VM SRV-WIN | ⏸ Depende da Fase 3 | — |
-| 7 — WireGuard | ✅ Túnel do cliente remoto fechando (**T5 ok**); acesso ao SRV-WIN espera as Fases 5–6 | 10–11/12/2026 |
+| 3 — Adaptador na `vmbr1` | ✅ Feita, com um **switch só da rede interna** | 12/12/2026 |
+| 4–5 — PCs na rede interna | ✅ PC Lucas (.23) e PC Bruno (.20) pelo cabo; Wi-Fi na rede de casa | 12/12/2026 |
+| 6 — SRV-WIN | ✅ VM no **Proxmox** (D4 revista), 172.20.77.10; os dois PCs abrem SMB e RDP sem VPN | 11–12/12/2026 |
+| 7 — WireGuard | ✅ Túnel do cliente remoto fechando (**T5 ok**); falta o cliente remoto testar o SRV-WIN (T6–T9) | 10–11/12/2026 |
 | 8 — Abrir a porta | ✅ UDP 51820 aberta no roteador de casa, **sem prazo** (decisão do responsável); senha root trocada antes | 11/12/2026 |
 | 9–10 | ⏸ | — |
 
@@ -38,6 +39,47 @@ Andamento das fases do [plano B](../planos/versao-b-duas-redes.md). Classes: [V]
   DNS de casa; google.com e g1.globo.com pelo Unbound.
 - Regra "LAN → qualquer" mantida; NAT de saída automático já cobre 172.20.77.0/24.
 - [?] A reserva do PC Lucas usa o MAC registrado; conferir na Fase 4 (com Hyper-V o Windows pode sair por outro MAC).
+
+## Decisões tomadas em 11–12/12/2026 [D]
+- **D4 revista:** o SRV-WIN vira uma **VM no próprio Proxmox**, na ponte da rede interna, e não uma VM dentro do PC
+  Bruno. Motivo: não mexer na placa de rede do PC (o switch virtual do Hyper-V vira `vEthernet`) e deixar o servidor
+  ligado independente do PC. No trabalho o servidor também é uma máquina à parte.
+- **D5:** Windows Server **2025** Standard Evaluation, em inglês, Core (sem área de trabalho), 2 vCPU, 4 GB, 40 GB.
+  Liga só manualmente.
+- **PCs com duas placas:** o cabo vai para o switch interno e o **Wi-Fi continua na rede de casa**. Isso substitui o
+  plano B de 6.4 (o Wi-Fi já é a saída de emergência) e mantém o acesso dos PCs ao Proxmox. O NAT 1:1 da Fase 4 fica
+  para decidir (ver pendências).
+
+## Fase 3 [V 12/12/2026]
+- Switch separado ligado no adaptador USB do host. Antes de pôr na ponte, uma captura no adaptador mostrou só o
+  tráfego de um PC da rede interna e nada da rede de casa (sem risco de dois servidores DHCP na mesma rede).
+- `vmbr1`: `bridge-ports` = adaptador, sem IP no host; IPv6 automático desligado na `vmbr1` e no adaptador. A ponte
+  da rede de casa, o IP e a rota do host não mudaram. Adaptador a 100 Mb/s, driver `cdc_ether`, recebendo.
+
+## Fases 4 e 5 [V 12/12/2026]
+- Os dois PCs passaram o cabo para o switch interno; o Wi-Fi ficou na rede de casa.
+- **Pegadinha:** o Windows não pede IP novo sozinho quando o cabo muda de switch sem perder o sinal, e o OPNsense
+  fica calado quando o PC pede de volta o IP antigo da rede de casa. Resolve com `ipconfig /release` e depois
+  `ipconfig /renew` na placa de cabo (feito pelo SSH, entrando pelo IP do Wi-Fi).
+- PC Lucas → 172.20.77.23 e PC Bruno → 172.20.77.20 pelas reservas; gateway e DNS 172.20.77.1. Perfil da rede do
+  cabo: **Private** nos dois. As reservas por MAC bateram (a dúvida da Fase 2 sobre o Hyper-V não se confirmou: o IP
+  ficou na placa física).
+- **Teste 6.2 nos dois:** nomes de fora e `.home` resolvem; HTTPS de google.com e g1.globo.com sai pelo cabo;
+  `tracert` 172.20.77.1 → roteador de casa → operadora. O acesso ao Proxmox sai pelo Wi-Fi (rede de casa, rota mais
+  específica), sem configurar nada.
+- **Efeito colateral:** os IPs .20/.23 da rede de casa deixam de existir. O que acessa os PCs por eles (ligar pela
+  rede, desligar por SSH, cópia de backup) fica sem PC até decidir: reserva para o Wi-Fi no roteador de casa ou o
+  NAT 1:1 da Fase 4. O Wake-on-LAN da rede de casa não alcança o switch interno.
+
+## Fase 6 [V 11–12/12/2026]
+- VM nova no Proxmox (SeaBIOS, disco SATA, placa e1000 na `vmbr1`), ISO oficial de avaliação da Microsoft.
+  Instalação **sem tela** com [`srv-win/`](../srv-win/) (arquivo de respostas + `setup.ps1`), ~45 min.
+- Resultado: `SRV-WIN`, 172.20.77.10 fixo, RDP ligado, usuário `vpnteste` sem admin, compartilhamento `Arquivos`
+  (vpnteste altera) com `teste-512MB.bin` aleatório e `LEIA-ME.txt`. Firewall do Windows: RDP e arquivos só da rede
+  interna e do túnel. Senhas fora do repositório.
+- **Teste dos clientes 1 e 2 (como no escritório):** PC Bruno e PC Lucas abrem a 445 e a 3389 do SRV-WIN pelo cabo,
+  sem VPN.
+- Falta: copiar o arquivo de 512 MB e medir; e o cliente remoto pela VPN (T6–T9).
 
 ## Fase 7 — lado do OPNsense [V]
 - WireGuard ligado; instância `wg-poc`, porta UDP 51820, túnel `10.99.77.1/24`, chaves geradas no próprio OPNsense
@@ -72,6 +114,8 @@ Andamento das fases do [plano B](../planos/versao-b-duas-redes.md). Classes: [V]
 - **No trabalho não vale:** lá o OPNsense é a borda e recebe o IP fixo direto (bridge na ONT); não há NAT-PMP no meio.
 
 ## Pegadinhas encontradas (valem para o trabalho)
+- PC que troca o cabo de rede sem desligar: `ipconfig /release` + `/renew`, senão fica com o IP antigo (o OPNsense
+  não responde ao pedido de um IP de outra rede).
 - Não confiar em NAT-PMP/UPnP para a porta da VPN: o roteador pode aceitar o pedido e não encaminhar. Redirecionamento
   fixo, e testar de fora (sondas externas) antes de chamar o cliente remoto.
 - **Console, opção 2 ("Set interface IP address"):** responder "não" à pergunta "enable the DHCP server on LAN"
