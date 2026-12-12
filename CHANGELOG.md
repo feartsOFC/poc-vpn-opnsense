@@ -2,6 +2,12 @@
 
 Formato: [SemVer](https://semver.org/lang/pt-BR/). Mais nova em cima.
 
+## [0.12.1] — 12/12/2026
+
+### Mudou
+- T8: `https://10.0.77.43` também falha para o cliente remoto (nem entra no túnel, pela rota do próprio cliente).
+- T7: decisão de não liberar UDP 3389 na PoC registrada.
+
 ## [0.12.0] — 12/12/2026
 
 ### Novo
