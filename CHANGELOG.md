@@ -2,6 +2,11 @@
 
 Formato: [SemVer](https://semver.org/lang/pt-BR/). Mais nova em cima.
 
+## [0.13.0] — 12/12/2026
+
+### Novo
+- T7 passou: RDP pela VPN só em TCP, com o cliente remoto satisfeito com a fluidez. Da Fase 9 falta só o T10.
+
 ## [0.12.1] — 12/12/2026
 
 ### Mudou

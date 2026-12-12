@@ -13,7 +13,7 @@ Andamento das fases do [plano B](../planos/versao-b-duas-redes.md). Classes: [V]
 | 6 — SRV-WIN | ✅ VM no **Proxmox** (D4 revista), 172.20.77.10; os dois PCs abrem SMB e RDP sem VPN | 11–12/12/2026 |
 | 7 — WireGuard | ✅ Túnel do cliente remoto fechando (**T5 ok**); falta o cliente remoto testar o SRV-WIN (T6–T9) | 10–11/12/2026 |
 | 8 — Abrir a porta | ✅ UDP 51820 aberta no roteador de casa, **sem prazo** (decisão do responsável); senha root trocada antes | 11/12/2026 |
-| 9 — Testes | Em andamento: T1, T3, T4, T5, T6, T8, T9 ok; T7 parcial; T10 com o cliente remoto | 12/12/2026 |
+| 9 — Testes | Em andamento: T1, T3–T9 ok; falta T10 (com o cliente remoto) | 12/12/2026 |
 | 10 — Encerramento | ⏸ | — |
 
 ## Decisões tomadas em 10/12/2026 [D]
@@ -95,7 +95,7 @@ Detalhe do NAT (saída, túnel e o NAT duplo de casa): [`nat-rede-interna.md`](n
 | T6 | ✅ o cliente remoto copiou o `teste-512MB.bin` pelo túnel a **~11 MB/s** (≈ 90 Mb/s, medido no Windows dele), praticamente igual à cópia dentro da rede interna. A estimativa do plano (teto ~47 Mb/s de upload) ficou abaixo do real. O caminho dele não passa pelo adaptador USB (o SRV-WIN e o OPNsense conversam dentro do Proxmox). **SHA-256 da cópia bate** com o original | relato do cliente remoto [D] + contador do WireGuard [V] |
 | T8 | ✅ do túnel, **bloqueados e no log com 10.99.77.2**: painel do OPNsense 172.20.77.1:80, PC Bruno 172.20.77.20 nas portas 445, 443 e 80 (o cliente remoto confirmou que `\\172.20.77.20` não abre). `https://10.0.77.43` também não abre para o cliente remoto, mas **nem chega ao túnel** (nada no log): o script dele só manda pelo túnel 10.99.77.0/24 e 172.20.77.0/24, então a rede de casa já fica fora pela rota do próprio cliente; se ele forçasse a rota, a regra 90 bloquearia [I]. Na rede interna, 172.20.77.1 e 10.0.77.43 abrem o painel, como esperado | log do firewall [V] + relato [D] |
 | T9 | ✅ `ping -n 50 172.20.77.10`: **pela VPN** (outro estado → SP) 0% de perda, mín **31 ms**, méd **44 ms**, máx **181 ms**; **dentro da rede interna** (PC no cabo) 0% de perda, < 1 ms. Os 31 ms são a distância + as duas operadoras; o pico de 181 ms é variação isolada (a média ficou perto do mínimo), provavelmente do Wi-Fi ou da internet do lado dele [I] | relato [D] |
-| T7 | parcial: o RDP do cliente remoto **passou pelo firewall** (TCP 3389, regra 1). O cliente também tentou **UDP 3389**, que a regra 1 não libera (bloqueado): o RDP funciona só em TCP. **Decisão do responsável (12/12): não liberar UDP** na PoC. Falta a impressão dele | log do firewall [V] |
+| T7 | ✅ RDP do cliente remoto no SRV-WIN como `vpnteste`, **só em TCP** (UDP 3389 fechada por decisão do responsável): o cliente remoto ficou **satisfeito com a fluidez** | log do firewall [V] + relato [D] |
 | T10 | ⏳ com o cliente remoto | — |
 
 SHA-256 do `teste-512MB.bin` (para conferir a cópia do cliente remoto):
