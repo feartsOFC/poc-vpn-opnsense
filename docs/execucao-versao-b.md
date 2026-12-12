@@ -13,7 +13,7 @@ Andamento das fases do [plano B](../planos/versao-b-duas-redes.md). Classes: [V]
 | 6 — SRV-WIN | ✅ VM213 **no Proxmox** (D4 revista: não no PC Bruno, nem Hyper-V, nem VirtualBox), 172.20.77.10; os dois PCs abrem SMB e RDP sem VPN | 11–12/12/2026 |
 | 7 — WireGuard | ✅ Túnel do cliente remoto fechando (**T5 ok**); acesso ao SRV-WIN testado na Fase 9 | 10–11/12/2026 |
 | 8 — Abrir a porta | ✅ UDP 51820 aberta no roteador de casa, **sem prazo** (decisão do responsável); senha root trocada antes | 11/12/2026 |
-| 9 — Testes | Em andamento: T1, T3–T9 ok; faltam T10 (com o cliente remoto), T11 e T12 | 12/12/2026 |
+| 9 — Testes | Em andamento: T1, T3–T10 ok; faltam T11 e T12 | 12/12/2026 |
 | 10 — Encerramento | ⏸ | — |
 
 ## Decisões tomadas em 10/12/2026 [D]
@@ -96,7 +96,7 @@ Detalhe do NAT (saída, túnel e o NAT duplo de casa): [`nat-rede-interna.md`](n
 | T7 | ✅ RDP do cliente remoto no SRV-WIN como `vpnteste`, **só em TCP** (UDP 3389 fechada por decisão do responsável): o cliente remoto ficou **satisfeito com a fluidez** | log do firewall [V] + relato [D] |
 | T8 | ✅ do túnel, **bloqueados e no log com 10.99.77.2**: painel do OPNsense 172.20.77.1:80, PC Bruno 172.20.77.20 nas portas 445, 443 e 80 (o cliente remoto confirmou que `\\172.20.77.20` não abre). `https://10.0.77.43` também não abre para o cliente remoto, mas **nem chega ao túnel** (nada no log): o script dele só manda pelo túnel 10.99.77.0/24 e 172.20.77.0/24, então a rede de casa já fica fora pela rota do próprio cliente; se ele forçasse a rota, a regra 90 bloquearia [I]. Na rede interna, 172.20.77.1 e 10.0.77.43 abrem o painel, como esperado | log do firewall [V] + relato [D] |
 | T9 | ✅ `ping -n 50 172.20.77.10`: **pela VPN** (outro estado → SP) 0% de perda, mín **31 ms**, méd **44 ms**, máx **181 ms**; **dentro da rede interna** (PC no cabo) 0% de perda, < 1 ms. Os 31 ms são a distância + as duas operadoras; o pico de 181 ms é variação isolada (a média ficou perto do mínimo), provavelmente do Wi-Fi ou da internet do lado dele [I] | relato [D] |
-| T10 | ⏳ com o cliente remoto | — |
+| T10 | ✅ com o cliente remoto num `ping -t`: peer `remoto1` **desligado às 02:14:18** → nenhum pacote do túnel entra mais e os pings dele caem (confirmado por ele). **Religado** e handshake às **02:15:44**, pings passando de novo. Ao religar, foi preciso **ligar o peer de novo à instância** `wg-poc` (ver pegadinhas) | API do OPNsense + log do firewall [V] + relato [D] |
 | T11 | ⏳ teste de internet nos PCs **durante** uma cópia/RDP pela VPN | — |
 | T12 | ⏳ uso simultâneo: os dois PCs e o cliente remoto no SRV-WIN ao mesmo tempo (o Server aceita 2 sessões RDP administrativas) | — |
 
@@ -137,6 +137,11 @@ SHA-256 do `teste-512MB.bin` (para conferir a cópia do cliente remoto):
 - **No trabalho não vale:** lá o OPNsense é a borda e recebe o IP fixo direto (bridge na ONT); não há NAT-PMP no meio.
 
 ## Pegadinhas encontradas (valem para o trabalho)
+- **Desligar um peer no OPNsense também o tira da instância.** Ao religar só o "Enabled", ele não volta a carregar: é
+  preciso marcá-lo de novo na instância (VPN → WireGuard → Instances → Peers) e aplicar. Para suspender alguém por pouco
+  tempo, prefira bloquear o IP de túnel dele numa regra; para revogar de vez, desligar o peer.
+- **Ao revogar, derrubar também as conexões abertas** do IP de túnel (Firewall → Diagnostics → States). Sem o peer
+  nenhum pacote dele entra, mas as entradas antigas ficam na tabela até expirar.
 - **RDP usa também UDP 3389** (mais fluido); liberar só TCP 3389 funciona, mas força o RDP para TCP. No trabalho,
   liberar TCP **e** UDP 3389 para o servidor.
 - O painel do OPNsense abre para **qualquer** máquina da LAN (172.20.77.1). No trabalho, restringir a página de

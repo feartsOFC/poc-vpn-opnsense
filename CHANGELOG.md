@@ -2,6 +2,13 @@
 
 Formato: [SemVer](https://semver.org/lang/pt-BR/). Mais nova em cima.
 
+## [0.14.0] — 12/12/2026
+
+### Novo
+- T10 passou: desligar o peer corta o cliente remoto na hora; religado, o túnel volta em segundos.
+- Pegadinhas: desligar o peer também o tira da instância (religar exige marcá-lo de novo); ao revogar, derrubar as
+  conexões abertas do IP de túnel.
+
 ## [0.13.1] — 12/12/2026
 
 ### Corrigido
