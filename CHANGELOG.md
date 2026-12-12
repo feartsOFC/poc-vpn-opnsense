@@ -2,6 +2,12 @@
 
 Formato: [SemVer](https://semver.org/lang/pt-BR/). Mais nova em cima.
 
+## [0.10.0] — 12/12/2026
+
+### Novo
+- T6 passou: o cliente remoto copiou o arquivo de 512 MB pela VPN a ~11 MB/s (≈ 90 Mb/s), quase igual à cópia
+  dentro da rede interna; a estimativa de ~47 Mb/s do plano ficou abaixo do real.
+
 ## [0.9.0] — 12/12/2026
 
 ### Novo
