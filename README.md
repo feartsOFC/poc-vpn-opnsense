@@ -6,8 +6,25 @@ separada) e testa as regras por usuário.
 
 > Nomes de pessoas e MACs são **exemplos** (PC Bruno, PC Lucas, cliente remoto); os IPs são os da rede de teste.
 >
-> **Estado: em execução (versão B).** Fases 1 a 8 feitas em 10–12/12/2026: o túnel do cliente remoto fecha (T5 ok), a rede
-> interna está no ar com um switch próprio e os dois PCs abrem o SRV-WIN (VM no Proxmox) sem VPN. **Fase 9 (testes) concluída:** T1 e T3–T10 ok (~11 MB/s e 44 ms pela VPN, RDP fluido, revogação na hora). Fase 10 (encerramento) em andamento: configuração exportada; VMs paradas com backup. Andamento em [`docs/execucao-versao-b.md`](docs/execucao-versao-b.md). As decisões em aberto estão na seção 5 de cada plano.
+> **Estado: PoC executada (v1.0.0, 12/12/2026).** Versão B montada e testada em 10–12/12/2026. Resultado em
+> [Resultados](#resultados); registro completo em [`docs/execucao-versao-b.md`](docs/execucao-versao-b.md). Ambiente de teste
+> desligado depois dos testes (VMs paradas, com backup).
+
+## Resultados
+A versão **B** (1b: OPNsense como firewall, roteador, DHCP, DNS e VPN de uma rede interna separada) funcionou:
+
+| O que se queria provar | Resultado |
+|---|---|
+| Funcionário no escritório acessa o servidor sem VPN | ✅ arquivos e RDP pelo cabo (T1) |
+| Usuário remoto acessa o servidor pela VPN | ✅ túnel WireGuard de outro estado (T5); cópia a **~11 MB/s** com o arquivo íntegro (T6); RDP **fluido** (T7); ping **44 ms** de média, 0% de perda (T9) |
+| O usuário remoto só alcança o que a regra dele libera | ✅ firewall, roteador e PCs bloqueados e registrados no log com o IP de túnel dele (T8) |
+| Nada além da VPN exposto na internet | ✅ RDP (3389) e arquivos (445) fechados de fora, conferido com sondas externas (T4) |
+| Rede de casa (a "rede externa") não entra na rede interna | ✅ nem forçando a rota (T3) |
+| Cortar um usuário na hora | ✅ desligar o peer corta o acesso em segundos (T10) |
+
+Para levar ao trabalho: [`docs/config-opnsense.md`](docs/config-opnsense.md) (configuração e o que mudar),
+[`docs/nat-rede-interna.md`](docs/nat-rede-interna.md) (NAT, que lá é único) e as **pegadinhas** no fim do
+[registro da execução](docs/execucao-versao-b.md). A versão A ficou só no papel.
 
 ## Conteúdo
 | Caminho | O que é |
@@ -56,8 +73,8 @@ Usado pelo cliente remoto em 11/12/2026 (Windows 11 Pro): o relatório chegou se
 
 | Versão | Quando sobe |
 |---|---|
-| **0.x** | Planejamento e execução, até terminarem os testes (agora) |
-| **1.0.0** | PoC executada, com os resultados dos testes no repositório |
+| **0.x** | Planejamento e execução, até terminarem os testes (até 12/12/2026) |
+| **1.0.0** | PoC executada, com os resultados dos testes no repositório (**12/12/2026**) |
 | **MAJOR** (depois do 1.0) | Muda o desenho (outra topologia, outra faixa de IP) ou o script exige que os clientes já configurados refaçam tudo |
 | **MINOR** | Plano, fase, teste ou decisão nova; função nova no script; resultado de teste registrado |
 | **PATCH** | Correção, texto, ajuste no script sem mudar o uso |

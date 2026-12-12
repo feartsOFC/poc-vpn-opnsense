@@ -2,6 +2,19 @@
 
 Formato: [SemVer](https://semver.org/lang/pt-BR/). Mais nova em cima.
 
+## [1.0.0] — 12/12/2026
+
+**PoC executada.** A versão B foi montada e testada; os resultados estão no repositório.
+
+### Novo
+- README: estado "PoC executada" e a seção **Resultados** (o que se queria provar × o que deu: acesso de escritório,
+  VPN a ~11 MB/s e 44 ms, RDP fluido, só o liberado alcançável, nada exposto além da VPN, isolamento da rede de casa,
+  corte de usuário na hora) com os documentos para levar ao trabalho.
+
+### Mudou
+- Fase 10: PC Bruno de volta à rede de casa; registrado o que ficou ligado (redirecionamento da 51820, adaptador).
+- Tabela de versões: 0.x vai até 12/12/2026; 1.0.0 = esta.
+
 ## [0.16.0] — 12/12/2026
 
 ### Novo
