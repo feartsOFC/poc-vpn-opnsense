@@ -14,7 +14,7 @@ Andamento das fases do [plano B](../planos/versao-b-duas-redes.md). Classes: [V]
 | 7 — WireGuard | ✅ Túnel do cliente remoto fechando (**T5 ok**); acesso ao SRV-WIN testado na Fase 9 | 10–11/12/2026 |
 | 8 — Abrir a porta | ✅ UDP 51820 aberta no roteador de casa, **sem prazo** (decisão do responsável); senha root trocada antes | 11/12/2026 |
 | 9 — Testes | ✅ Feita: T1 e T3–T10 ok; T2 não se aplica; T11 e T12 retirados (decisão do responsável) | 12/12/2026 |
-| 10 — Encerramento | Configuração exportada e documentada; VMs do OPNsense e do SRV-WIN **paradas** com backup avulso; PC Bruno de volta à rede de casa. Fica no roteador o redirecionamento da 51820 (aponta para a VM parada) | 12/12/2026 |
+| 10 — Encerramento | Configuração exportada e documentada; VMs do OPNsense e do SRV-WIN **paradas** com backup avulso; PC Bruno de volta à rede de casa; **redirecionamento da 51820 desativado** no roteador | 12/12/2026 |
 
 ## Decisões tomadas em 10/12/2026 [D]
 - Versão executada: **B**.
@@ -110,8 +110,10 @@ Decisão do responsável: **parar as VMs, sem apagar nada**, e guardar um backup
 - Backup de cada VM parada, **avulso e protegido**: fora do backup diário (que deixou de incluí-las) e fora do rodízio
   de versões, então nada o apaga sozinho. Conferência automática no Proxmox ao terminar [D: em andamento].
 - PC Bruno: cabo de volta no switch de casa, com o IP de sempre (.20) [V]. PC Lucas desligado.
-- Ainda **não** desfeito: o redirecionamento da UDP 51820 no roteador (aponta para a VM parada, então nada responde
-  nela) e o adaptador na `vmbr1`. O peer `remoto1` ficou configurado dentro da VM parada.
+- **Porta fechada:** o redirecionamento UDP 51820 foi **desativado** pelo responsável no Utilitário AirPort (a entrada
+  continua cadastrada, desligada) [V leitura da configuração do roteador]. Nada da internet chega mais ao OPNsense.
+- Ainda ligado: o adaptador na `vmbr1` (sem efeito com as VMs paradas). O peer `remoto1` ficou configurado dentro da VM
+  parada.
 - **Pegadinha:** o Windows Server não desliga pelo botão de desligar (ACPI) na tela de login, com ninguém logado; o
   desligamento pelo hipervisor espera e falha. Desligar de dentro (`shutdown /s /t 0`) ou instalar o agente do
   hipervisor.

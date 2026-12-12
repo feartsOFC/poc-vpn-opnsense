@@ -8,7 +8,7 @@ separada) e testa as regras por usuário.
 >
 > **Estado: PoC executada (v1.0.0, 12/12/2026).** Versão B montada e testada em 10–12/12/2026. Resultado em
 > [Resultados](#resultados); registro completo em [`docs/execucao-versao-b.md`](docs/execucao-versao-b.md). Ambiente de teste
-> desligado depois dos testes (VMs paradas, com backup).
+> desligado depois dos testes (VMs paradas, com backup; porta da VPN fechada no roteador).
 
 ## Resultados
 A versão **B** (1b: OPNsense como firewall, roteador, DHCP, DNS e VPN de uma rede interna separada) funcionou:

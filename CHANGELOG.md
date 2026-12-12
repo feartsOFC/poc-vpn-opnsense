@@ -2,6 +2,11 @@
 
 Formato: [SemVer](https://semver.org/lang/pt-BR/). Mais nova em cima.
 
+## [1.0.1] — 12/12/2026
+
+### Mudou
+- Fase 10: redirecionamento da UDP 51820 desativado no roteador de casa (porta da VPN fechada).
+
 ## [1.0.0] — 12/12/2026
 
 **PoC executada.** A versão B foi montada e testada; os resultados estão no repositório.
