@@ -13,7 +13,7 @@ Andamento das fases do [plano B](../planos/versao-b-duas-redes.md). Classes: [V]
 | 6 — SRV-WIN | ✅ VM no **Proxmox** (D4 revista), 172.20.77.10; os dois PCs abrem SMB e RDP sem VPN | 11–12/12/2026 |
 | 7 — WireGuard | ✅ Túnel do cliente remoto fechando (**T5 ok**); falta o cliente remoto testar o SRV-WIN (T6–T9) | 10–11/12/2026 |
 | 8 — Abrir a porta | ✅ UDP 51820 aberta no roteador de casa, **sem prazo** (decisão do responsável); senha root trocada antes | 11/12/2026 |
-| 9 — Testes | Em andamento: T1, T3, T4, T5, T6 ok; T8 parcial; T7, T9, T10 com o cliente remoto | 12/12/2026 |
+| 9 — Testes | Em andamento: T1, T3, T4, T5, T6, T9 ok; T8 parcial; T7 e T10 com o cliente remoto | 12/12/2026 |
 | 10 — Encerramento | ⏸ | — |
 
 ## Decisões tomadas em 10/12/2026 [D]
@@ -94,7 +94,8 @@ Detalhe do NAT (saída, túnel e o NAT duplo de casa): [`nat-rede-interna.md`](n
 | T5 | ✅ (11/12) | — |
 | T6 | ✅ o cliente remoto copiou o `teste-512MB.bin` pelo túnel a **~11 MB/s** (≈ 90 Mb/s, medido no Windows dele), praticamente igual à cópia dentro da rede interna. A estimativa do plano (teto ~47 Mb/s de upload) ficou abaixo do real. O caminho dele não passa pelo adaptador USB (o SRV-WIN e o OPNsense conversam dentro do Proxmox). Falta conferir o SHA-256 da cópia | relato do cliente remoto [D] + contador do WireGuard [V] |
 | T8 | parcial ✅ a tentativa dele no painel do OPNsense (172.20.77.1:80) foi **bloqueada** e aparece no log com 10.99.77.2 | log do firewall [V] |
-| T7, T9, T10 | ⏳ com o cliente remoto | — |
+| T9 | ✅ `ping -n 50 172.20.77.10`: **pela VPN** (outro estado → SP) 0% de perda, mín **31 ms**, méd **44 ms**, máx **181 ms**; **dentro da rede interna** (PC no cabo) 0% de perda, < 1 ms. Os 31 ms são a distância + as duas operadoras; o pico de 181 ms é variação isolada (a média ficou perto do mínimo), provavelmente do Wi-Fi ou da internet do lado dele [I] | relato [D] |
+| T7, T10 | ⏳ com o cliente remoto | — |
 
 SHA-256 do `teste-512MB.bin` (para conferir a cópia do cliente remoto):
 `3CAAFE3CB1D0833B593D6375984EC7B58AC573E11EEED1D3EA084CA5B4BAE35A`

@@ -2,6 +2,11 @@
 
 Formato: [SemVer](https://semver.org/lang/pt-BR/). Mais nova em cima.
 
+## [0.11.0] — 12/12/2026
+
+### Novo
+- T9 passou: 50 pings pela VPN sem perda, 31/44/181 ms (mín/méd/máx); na rede interna, < 1 ms.
+
 ## [0.10.0] — 12/12/2026
 
 ### Novo

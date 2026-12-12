@@ -7,7 +7,7 @@ separada) e testa as regras por usuário.
 > Nomes de pessoas e MACs são **exemplos** (PC Bruno, PC Lucas, cliente remoto); os IPs são os da rede de teste.
 >
 > **Estado: em execução (versão B).** Fases 1 a 8 feitas em 10–12/12/2026: o túnel do cliente remoto fecha (T5 ok), a rede
-> interna está no ar com um switch próprio e os dois PCs abrem o SRV-WIN (VM no Proxmox) sem VPN. Fase 9 (testes) em andamento: T1, T3, T4, T5 e T6 (~11 MB/s pela VPN) ok; faltam T7–T10. Andamento em [`docs/execucao-versao-b.md`](docs/execucao-versao-b.md). As decisões em aberto estão na seção 5 de cada plano.
+> interna está no ar com um switch próprio e os dois PCs abrem o SRV-WIN (VM no Proxmox) sem VPN. Fase 9 (testes) em andamento: T1, T3, T4, T5, T6 (~11 MB/s pela VPN) e T9 (44 ms de média) ok; faltam T7, T8 e T10. Andamento em [`docs/execucao-versao-b.md`](docs/execucao-versao-b.md). As decisões em aberto estão na seção 5 de cada plano.
 
 ## Conteúdo
 | Caminho | O que é |
