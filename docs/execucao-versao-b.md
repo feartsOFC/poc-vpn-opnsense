@@ -13,7 +13,8 @@ Andamento das fases do [plano B](../planos/versao-b-duas-redes.md). Classes: [V]
 | 6 — SRV-WIN | ✅ VM no **Proxmox** (D4 revista), 172.20.77.10; os dois PCs abrem SMB e RDP sem VPN | 11–12/12/2026 |
 | 7 — WireGuard | ✅ Túnel do cliente remoto fechando (**T5 ok**); falta o cliente remoto testar o SRV-WIN (T6–T9) | 10–11/12/2026 |
 | 8 — Abrir a porta | ✅ UDP 51820 aberta no roteador de casa, **sem prazo** (decisão do responsável); senha root trocada antes | 11/12/2026 |
-| 9–10 | ⏸ | — |
+| 9 — Testes | Em andamento: T1, T3, T4, T5 ok; T8 parcial; T6–T10 com o cliente remoto | 12/12/2026 |
+| 10 — Encerramento | ⏸ | — |
 
 ## Decisões tomadas em 10/12/2026 [D]
 - Versão executada: **B**.
@@ -82,6 +83,21 @@ Detalhe do NAT (saída, túnel e o NAT duplo de casa): [`nat-rede-interna.md`](n
 - **Teste dos clientes 1 e 2 (como no escritório):** PC Bruno e PC Lucas abrem a 445 e a 3389 do SRV-WIN pelo cabo,
   sem VPN.
 - Falta: copiar o arquivo de 512 MB e medir; e o cliente remoto pela VPN (T6–T9).
+
+## Fase 9 — testes [12/12/2026]
+| # | Resultado | Como foi conferido |
+|---|---|---|
+| T1 | ✅ PCs abrem a 445 e a 3389 do SRV-WIN pelo cabo. PC Lucas, como `vpnteste`: lista a pasta e baixa o `teste-512MB.bin` em 47 s = **10,9 MB/s** (teto do adaptador USB de 100 Mb/s, não da rede) | SSH no PC [V] |
+| T2 | ➖ não se aplica: o SRV-WIN ficou no Proxmox (D4 revista) | — |
+| T3 | ✅ a rede de casa não alcança a rede interna: sem rota (vai para o roteador de casa e morre) e, **mesmo forçando a rota pelo OPNsense**, a WAN bloqueia (regra padrão de bloqueio, no log) | host e um CT da rede de casa [V] |
+| T4 | ✅ de fora, TCP 3389, 445 e 51820 no IP público **não respondem** (3 sondas no Brasil, 100% de perda); as mesmas sondas alcançam um site de controle (0% de perda) | Globalping [V] |
+| T5 | ✅ (11/12) | — |
+| T6 | ⏳ o cliente remoto já baixou ~570 MB pelo túnel (contador do WireGuard) com uma sessão SMB aberta; falta o tempo medido por ele | OPNsense [V] |
+| T8 | parcial ✅ a tentativa dele no painel do OPNsense (172.20.77.1:80) foi **bloqueada** e aparece no log com 10.99.77.2 | log do firewall [V] |
+| T7, T9, T10 | ⏳ com o cliente remoto | — |
+
+SHA-256 do `teste-512MB.bin` (para conferir a cópia do cliente remoto):
+`3CAAFE3CB1D0833B593D6375984EC7B58AC573E11EEED1D3EA084CA5B4BAE35A`
 
 ## Fase 7 — lado do OPNsense [V]
 - WireGuard ligado; instância `wg-poc`, porta UDP 51820, túnel `10.99.77.1/24`, chaves geradas no próprio OPNsense

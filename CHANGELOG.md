@@ -2,6 +2,13 @@
 
 Formato: [SemVer](https://semver.org/lang/pt-BR/). Mais nova em cima.
 
+## [0.9.0] — 12/12/2026
+
+### Novo
+- Fase 9 começou: T1 (cópia na rede interna a 10,9 MB/s, teto do adaptador USB), T3 (rede de casa não entra nem
+  forçando a rota) e T4 (3389/445 fechadas de fora, com sondas externas e controle) passaram; T8 parcial (painel do
+  OPNsense bloqueado para o túnel). SHA-256 do arquivo de teste registrado para o T6.
+
 ## [0.8.1] — 12/12/2026
 
 ### Novo
