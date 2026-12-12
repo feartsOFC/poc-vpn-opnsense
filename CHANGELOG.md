@@ -2,6 +2,11 @@
 
 Formato: [SemVer](https://semver.org/lang/pt-BR/). Mais nova em cima.
 
+## [0.15.0] — 12/12/2026
+
+### Mudou
+- T11 e T12 retirados da Fase 9 por decisão do responsável. Fase 9 concluída (T1 e T3–T10 ok; T2 não se aplica).
+
 ## [0.14.0] — 12/12/2026
 
 ### Novo

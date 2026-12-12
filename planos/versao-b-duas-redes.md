@@ -260,8 +260,8 @@ PersistentKeepalive = 25
 | T8 | cliente remoto com VPN | painel do OPNsense, `172.20.77.1`, CTs `10.0.77.x` | ✘ e aparece no log com 10.99.77.2 |
 | T9 | cliente remoto | `ping 172.20.77.10`, 50 pacotes | anotar mín/méd/máx (outro estado → SP) |
 | T10 | OPNsense | desligar o peer `remoto1` | o acesso dele cai na hora; religar |
-| T11 | clientes 1 e 2 | teste de internet 6.2 **durante** T6/T7 | ✔ sem queda |
-| T12 | todos | uso simultâneo: clientes 1 e 2 e o cliente remoto no SRV-WIN ao mesmo tempo | ✔ (o Server aceita 2 sessões RDP administrativas; mais que isso exige licença RDS) |
+| T11 | clientes 1 e 2 | teste de internet 6.2 **durante** T6/T7 | **[revisto] retirado** (decisão do responsável, 12/12) |
+| T12 | todos | uso simultâneo: clientes 1 e 2 e o cliente remoto no SRV-WIN ao mesmo tempo | **[revisto] retirado** (decisão do responsável, 12/12) |
 
 ### Fase 10 — Encerramento (D10)
 1. **Fechar a porta** no AirPort (de novo ~1–2 min sem internet) e confirmar com o cliente remoto que o túnel parou de conectar.
