@@ -13,7 +13,7 @@ Andamento das fases do [plano B](../planos/versao-b-duas-redes.md). Classes: [V]
 | 6 — SRV-WIN | ✅ VM no **Proxmox** (D4 revista), 172.20.77.10; os dois PCs abrem SMB e RDP sem VPN | 11–12/12/2026 |
 | 7 — WireGuard | ✅ Túnel do cliente remoto fechando (**T5 ok**); falta o cliente remoto testar o SRV-WIN (T6–T9) | 10–11/12/2026 |
 | 8 — Abrir a porta | ✅ UDP 51820 aberta no roteador de casa, **sem prazo** (decisão do responsável); senha root trocada antes | 11/12/2026 |
-| 9 — Testes | Em andamento: T1, T3, T4, T5, T6, T9 ok; T8 parcial; T7 e T10 com o cliente remoto | 12/12/2026 |
+| 9 — Testes | Em andamento: T1, T3, T4, T5, T6, T8, T9 ok; T7 parcial; T10 com o cliente remoto | 12/12/2026 |
 | 10 — Encerramento | ⏸ | — |
 
 ## Decisões tomadas em 10/12/2026 [D]
@@ -87,15 +87,16 @@ Detalhe do NAT (saída, túnel e o NAT duplo de casa): [`nat-rede-interna.md`](n
 ## Fase 9 — testes [12/12/2026]
 | # | Resultado | Como foi conferido |
 |---|---|---|
-| T1 | ✅ PCs abrem a 445 e a 3389 do SRV-WIN pelo cabo. PC Lucas, como `vpnteste`: lista a pasta e baixa o `teste-512MB.bin` em 47 s = **10,9 MB/s** (teto do adaptador USB de 100 Mb/s, não da rede) | SSH no PC [V] |
+| T1 | ✅ PCs abrem a 445 e a 3389 do SRV-WIN pelo cabo; **RDP e pasta validados na tela** pelo responsável. PC Lucas, como `vpnteste`: lista a pasta e baixa o `teste-512MB.bin` em 47 s = **10,9 MB/s** (teto do adaptador USB de 100 Mb/s, não da rede) | SSH no PC [V] + responsável [D] |
 | T2 | ➖ não se aplica: o SRV-WIN ficou no Proxmox (D4 revista) | — |
 | T3 | ✅ a rede de casa não alcança a rede interna: sem rota (vai para o roteador de casa e morre) e, **mesmo forçando a rota pelo OPNsense**, a WAN bloqueia (regra padrão de bloqueio, no log) | host e um CT da rede de casa [V] |
 | T4 | ✅ de fora, TCP 3389, 445 e 51820 no IP público **não respondem** (3 sondas no Brasil, 100% de perda); as mesmas sondas alcançam um site de controle (0% de perda) | Globalping [V] |
 | T5 | ✅ (11/12) | — |
-| T6 | ✅ o cliente remoto copiou o `teste-512MB.bin` pelo túnel a **~11 MB/s** (≈ 90 Mb/s, medido no Windows dele), praticamente igual à cópia dentro da rede interna. A estimativa do plano (teto ~47 Mb/s de upload) ficou abaixo do real. O caminho dele não passa pelo adaptador USB (o SRV-WIN e o OPNsense conversam dentro do Proxmox). Falta conferir o SHA-256 da cópia | relato do cliente remoto [D] + contador do WireGuard [V] |
-| T8 | parcial ✅ a tentativa dele no painel do OPNsense (172.20.77.1:80) foi **bloqueada** e aparece no log com 10.99.77.2 | log do firewall [V] |
+| T6 | ✅ o cliente remoto copiou o `teste-512MB.bin` pelo túnel a **~11 MB/s** (≈ 90 Mb/s, medido no Windows dele), praticamente igual à cópia dentro da rede interna. A estimativa do plano (teto ~47 Mb/s de upload) ficou abaixo do real. O caminho dele não passa pelo adaptador USB (o SRV-WIN e o OPNsense conversam dentro do Proxmox). **SHA-256 da cópia bate** com o original | relato do cliente remoto [D] + contador do WireGuard [V] |
+| T8 | ✅ do túnel, **bloqueados e no log com 10.99.77.2**: painel do OPNsense 172.20.77.1:80, PC Bruno 172.20.77.20 nas portas 445, 443 e 80 (o cliente remoto confirmou que `\\172.20.77.20` não abre). Falta só a tentativa em 10.0.77.43 pelo túnel (nenhuma no log). Na rede interna, 172.20.77.1 e 10.0.77.43 abrem o painel, como esperado | log do firewall [V] + relato [D] |
 | T9 | ✅ `ping -n 50 172.20.77.10`: **pela VPN** (outro estado → SP) 0% de perda, mín **31 ms**, méd **44 ms**, máx **181 ms**; **dentro da rede interna** (PC no cabo) 0% de perda, < 1 ms. Os 31 ms são a distância + as duas operadoras; o pico de 181 ms é variação isolada (a média ficou perto do mínimo), provavelmente do Wi-Fi ou da internet do lado dele [I] | relato [D] |
-| T7, T10 | ⏳ com o cliente remoto | — |
+| T7 | parcial: o RDP do cliente remoto **passou pelo firewall** (TCP 3389, regra 1). O cliente também tentou **UDP 3389**, que a regra 1 não libera (bloqueado): o RDP funciona só em TCP, que costuma ser menos fluido em linha com variação. Falta a impressão dele | log do firewall [V] |
+| T10 | ⏳ com o cliente remoto | — |
 
 SHA-256 do `teste-512MB.bin` (para conferir a cópia do cliente remoto):
 `3CAAFE3CB1D0833B593D6375984EC7B58AC573E11EEED1D3EA084CA5B4BAE35A`
@@ -133,6 +134,10 @@ SHA-256 do `teste-512MB.bin` (para conferir a cópia do cliente remoto):
 - **No trabalho não vale:** lá o OPNsense é a borda e recebe o IP fixo direto (bridge na ONT); não há NAT-PMP no meio.
 
 ## Pegadinhas encontradas (valem para o trabalho)
+- **RDP usa também UDP 3389** (mais fluido); liberar só TCP 3389 funciona, mas força o RDP para TCP. No trabalho,
+  liberar TCP **e** UDP 3389 para o servidor.
+- O painel do OPNsense abre para **qualquer** máquina da LAN (172.20.77.1). No trabalho, restringir a página de
+  administração aos IPs de quem administra.
 - PC que troca o cabo de rede sem desligar: `ipconfig /release` + `/renew`, senão fica com o IP antigo (o OPNsense
   não responde ao pedido de um IP de outra rede).
 - Não confiar em NAT-PMP/UPnP para a porta da VPN: o roteador pode aceitar o pedido e não encaminhar. Redirecionamento

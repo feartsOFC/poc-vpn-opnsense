@@ -2,6 +2,13 @@
 
 Formato: [SemVer](https://semver.org/lang/pt-BR/). Mais nova em cima.
 
+## [0.12.0] — 12/12/2026
+
+### Novo
+- T1 validado na tela; T6 com o hash da cópia conferido; T8 passou (painel e PC bloqueados para o túnel, no log).
+- T7 parcial: o RDP passa em TCP, mas o cliente também tenta UDP 3389, que a regra não libera. Pegadinha registrada
+  (liberar TCP e UDP 3389 no trabalho), junto com restringir o painel do OPNsense aos administradores.
+
 ## [0.11.0] — 12/12/2026
 
 ### Novo
