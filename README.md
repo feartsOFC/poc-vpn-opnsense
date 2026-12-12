@@ -7,7 +7,7 @@ separada) e testa as regras por usuário.
 > Nomes de pessoas e MACs são **exemplos** (PC Bruno, PC Lucas, cliente remoto); os IPs são os da rede de teste.
 >
 > **Estado: em execução (versão B).** Fases 1 a 8 feitas em 10–12/12/2026: o túnel do cliente remoto fecha (T5 ok), a rede
-> interna está no ar com um switch próprio e os dois PCs abrem o SRV-WIN (VM no Proxmox) sem VPN. **Fase 9 (testes) concluída:** T1 e T3–T10 ok (~11 MB/s e 44 ms pela VPN, RDP fluido, revogação na hora). Falta o encerramento (Fase 10). Andamento em [`docs/execucao-versao-b.md`](docs/execucao-versao-b.md). As decisões em aberto estão na seção 5 de cada plano.
+> interna está no ar com um switch próprio e os dois PCs abrem o SRV-WIN (VM no Proxmox) sem VPN. **Fase 9 (testes) concluída:** T1 e T3–T10 ok (~11 MB/s e 44 ms pela VPN, RDP fluido, revogação na hora). Fase 10 (encerramento) em andamento: configuração exportada; VMs paradas com backup. Andamento em [`docs/execucao-versao-b.md`](docs/execucao-versao-b.md). As decisões em aberto estão na seção 5 de cada plano.
 
 ## Conteúdo
 | Caminho | O que é |
@@ -16,6 +16,7 @@ separada) e testa as regras por usuário.
 | [`planos/versao-a-rede-unica.md`](planos/versao-a-rede-unica.md) | **Versão A (1a):** OPNsense dentro da rede de casa, só uma porta encaminhada, PCs sem mudança; comparação com o Tailscale |
 | [`planos/versao-b-duas-redes.md`](planos/versao-b-duas-redes.md) | **Versão B (1b):** rede **interna** atrás do OPNsense (DHCP, DNS, firewall, VPN) com PC Bruno, PC Lucas e a VM SRV-WIN; cliente remoto (outro estado) pelo WireGuard |
 | [`docs/execucao-versao-b.md`](docs/execucao-versao-b.md) | **Registro da execução** da versão B: o que já foi feito, decisões tomadas e pegadinhas encontradas |
+| [`docs/config-opnsense.md`](docs/config-opnsense.md) | **Configuração final do OPNsense** explicada (interfaces, DHCP, DNS, WireGuard, aliases, regras, NAT) e o que mudar no trabalho; XML sanitizado em [`opnsense/`](opnsense/) |
 | [`docs/nat-rede-interna.md`](docs/nat-rede-interna.md) | **NAT da rede interna:** o que o OPNsense e o roteador de casa traduzem, o NAT duplo daqui × o NAT único do trabalho |
 | [`docs/borda-do-trabalho.md`](docs/borda-do-trabalho.md) | **Recomendação para o trabalho:** firewall/VPN num **aparelho exclusivo**, nunca numa VM dentro do Windows Server; entrada da internet por cabo ou fibra (SFP) |
 | [`docs/teste-adaptador-usb.md`](docs/teste-adaptador-usb.md) | Teste do adaptador USB → Ethernet da rede interna (10/12): funciona a 100 Mb/s, com uma checagem de recepção antes de cada sessão |

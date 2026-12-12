@@ -2,6 +2,14 @@
 
 Formato: [SemVer](https://semver.org/lang/pt-BR/). Mais nova em cima.
 
+## [0.16.0] — 12/12/2026
+
+### Novo
+- `docs/config-opnsense.md` + `opnsense/config-final-poc-b.sanitizada.xml`: configuração final do OPNsense exportada
+  e explicada (sem chaves, senhas, certificado, nomes reais nem MACs), com o que mudar ao levar para o trabalho.
+- Fase 10 começou: VMs do OPNsense e do SRV-WIN paradas, sem iniciar no boot, com backup avulso protegido fora do
+  backup diário e do rodízio. Pegadinha: Windows Server não desliga pelo botão (ACPI) com ninguém logado.
+
 ## [0.15.0] — 12/12/2026
 
 ### Mudou

@@ -14,7 +14,7 @@ Andamento das fases do [plano B](../planos/versao-b-duas-redes.md). Classes: [V]
 | 7 — WireGuard | ✅ Túnel do cliente remoto fechando (**T5 ok**); acesso ao SRV-WIN testado na Fase 9 | 10–11/12/2026 |
 | 8 — Abrir a porta | ✅ UDP 51820 aberta no roteador de casa, **sem prazo** (decisão do responsável); senha root trocada antes | 11/12/2026 |
 | 9 — Testes | ✅ Feita: T1 e T3–T10 ok; T2 não se aplica; T11 e T12 retirados (decisão do responsável) | 12/12/2026 |
-| 10 — Encerramento | ⏸ | — |
+| 10 — Encerramento | Em andamento: configuração exportada e documentada; VMs do OPNsense e do SRV-WIN **paradas** com backup avulso | 12/12/2026 |
 
 ## Decisões tomadas em 10/12/2026 [D]
 - Versão executada: **B**.
@@ -100,6 +100,20 @@ Detalhe do NAT (saída, túnel e o NAT duplo de casa): [`nat-rede-interna.md`](n
 
 SHA-256 do `teste-512MB.bin` (para conferir a cópia do cliente remoto):
 `3CAAFE3CB1D0833B593D6375984EC7B58AC573E11EEED1D3EA084CA5B4BAE35A`
+
+## Fase 10 — encerramento [12/12/2026]
+Decisão do responsável: **parar as VMs, sem apagar nada**, e guardar um backup de cada uma.
+- Configuração final do OPNsense exportada antes de parar: documentada em [`config-opnsense.md`](config-opnsense.md),
+  com a versão sanitizada em [`../opnsense/`](../opnsense/) (a completa, com chaves, fica só no Proxmox) [V].
+- VM do OPNsense e VM do SRV-WIN **paradas** (desligamento normal; o Windows Server ignorou o sinal do Proxmox com
+  ninguém logado e foi desligado pelo responsável), sem iniciar sozinhas no boot do host (`onboot=0`) [V].
+- Backup de cada VM parada, **avulso e protegido**: fora do backup diário (que deixou de incluí-las) e fora do rodízio
+  de versões, então nada o apaga sozinho. Conferência automática no Proxmox ao terminar [D: em andamento].
+- Ainda **não** desfeito: a porta UDP 51820 no roteador (aponta para a VM parada), o peer `remoto1`, os cabos dos PCs
+  no switch interno, o adaptador na `vmbr1`. Ficam para decidir.
+- **Pegadinha:** o Windows Server não desliga pelo botão de desligar (ACPI) na tela de login, com ninguém logado; o
+  desligamento pelo hipervisor espera e falha. Desligar de dentro (`shutdown /s /t 0`) ou instalar o agente do
+  hipervisor.
 
 ## Fase 7 — lado do OPNsense [V]
 - WireGuard ligado; instância `wg-poc`, porta UDP 51820, túnel `10.99.77.1/24`, chaves geradas no próprio OPNsense
