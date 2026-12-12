@@ -2,6 +2,13 @@
 
 Formato: [SemVer](https://semver.org/lang/pt-BR/). Mais nova em cima.
 
+## [0.8.1] — 12/12/2026
+
+### Novo
+- `docs/nat-rede-interna.md`: a configuração de NAT da rede interna lida do OPNsense (saída automática, sem
+  redirecionamento nem NAT 1:1), conferida nas conexões ativas; por que o túnel não tem NAT; os caminhos com NAT duplo
+  em casa e o NAT único do trabalho.
+
 ## [0.8.0] — 12/12/2026
 
 ### Novo

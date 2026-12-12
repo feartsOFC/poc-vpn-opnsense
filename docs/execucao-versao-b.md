@@ -71,6 +71,8 @@ Andamento das fases do [plano B](../planos/versao-b-duas-redes.md). Classes: [V]
   rede, desligar por SSH, cópia de backup) fica sem PC até decidir: reserva para o Wi-Fi no roteador de casa ou o
   NAT 1:1 da Fase 4. O Wake-on-LAN da rede de casa não alcança o switch interno.
 
+Detalhe do NAT (saída, túnel e o NAT duplo de casa): [`nat-rede-interna.md`](nat-rede-interna.md).
+
 ## Fase 6 [V 11–12/12/2026]
 - VM nova no Proxmox (SeaBIOS, disco SATA, placa e1000 na `vmbr1`), ISO oficial de avaliação da Microsoft.
   Instalação **sem tela** com [`srv-win/`](../srv-win/) (arquivo de respostas + `setup.ps1`), ~45 min.
